@@ -2,290 +2,1200 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#087f5b">
-<title>English Spur | Admission Application</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#064e3b">
+<title>English Spur Institute | Online Admission Application</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{
-  --primary:#0a7b5c; --primary-dark:#065c44; --primary-light:#e8f7f1;
-  --accent:#e6a817; --accent-light:#fff8e6;
-  --ink:#162a24; --muted:#64776f; --line:#e2ece6; --soft:#f6faf8;
-  --success:#0a7b5c; --danger:#c0392b; --warn:#d68910;
-  --radius:14px; --radius-lg:20px;
+  --primary:#059669;
+  --primary-dark:#064e3b;
+  --primary-deep:#022c22;
+  --primary-light:#ecfdf5;
+  --mint:#d1fae5;
+  --mint-bright:#86efac;
+  --gold:#d97706;
+  --gold-bright:#f59e0b;
+  --gold-soft:#fffbeb;
+  --teal:#0891b2;
+  --blue:#2563eb;
+  --indigo:#4f46e5;
+  --purple:#7c3aed;
+  --rose:#e11d48;
+  --ink:#0f241d;
+  --muted:#526860;
+  --line:#dce9e2;
+  --soft:#f4faf7;
+  --surface:#ffffff;
+  --success:#059669;
+  --danger:#be123c;
+  --warn:#b45309;
+  --radius:16px;
+  --radius-lg:24px;
+  --shadow-sm:0 4px 14px rgba(2,44,34,.05);
+  --shadow-md:0 12px 34px rgba(2,44,34,.08);
+  --shadow-lg:0 20px 55px rgba(2,44,34,.14);
 }
+
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:#f4f9f6;color:var(--ink);font-family:Inter,"Noto Sans Bengali",sans-serif;line-height:1.5;overflow-x:hidden}
+body{
+  background:
+    radial-gradient(900px 520px at 8% -4%, rgba(16,185,129,.14), transparent 60%),
+    radial-gradient(760px 460px at 94% 2%, rgba(245,158,11,.13), transparent 58%),
+    radial-gradient(820px 520px at 50% 38%, rgba(8,145,178,.07), transparent 65%),
+    linear-gradient(180deg, #f0fbf6 0%, #f7faf8 40%, #f4f7fb 100%);
+  color:var(--ink);
+  font-family:"Inter","Hind Siliguri",sans-serif;
+  line-height:1.55;
+  overflow-x:hidden;
+  min-height:100vh;
+}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:none}
 img{max-width:100%;height:auto;display:block}
-.bn{font-family:"Noto Sans Bengali",sans-serif}
+a{color:inherit;text-decoration:none}
+.bn{font-family:"Hind Siliguri","Inter",sans-serif}
 .hidden{display:none!important}
 
-.wrap{max-width:1080px;margin:0 auto;padding:20px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 
-/* HEADER */
-.top{background:linear-gradient(135deg,#064e3b 0%,#0a7b5c 55%,#0b8570 100%);color:#fff;padding:28px 0 36px;position:relative;overflow:hidden}
-.top::after{content:"";position:absolute;right:-80px;bottom:-160px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,#ffffff12 0%,transparent 70%);pointer-events:none}
-.top .wrap{position:relative;z-index:1}
-.brand{display:flex;align-items:center;gap:14px}
-.logo{width:56px;height:56px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 56px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+/* ================= TOP STICKY CONTROL BAR ================= */
+.sticky-bar{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(2,44,34,.92);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(134,239,172,.22);
+  box-shadow:0 6px 24px rgba(2,44,34,.18);
+}
+.sticky-inner{
+  max-width:1120px;
+  margin:0 auto;
+  padding:10px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.sticky-brand{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+}
+.radar-dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#4ade80;
+  box-shadow:0 0 0 0 rgba(74,222,128,.75);
+  animation:radarPulse 1.8s infinite;
+  flex-shrink:0;
+}
+@keyframes radarPulse{
+  0%{box-shadow:0 0 0 0 rgba(74,222,128,.75)}
+  70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}
+  100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}
+}
+.sticky-logo{
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  background:#fff;
+  padding:2px;
+  object-fit:contain;
+  flex-shrink:0;
+}
+.sticky-title{
+  font-family:"Inter",sans-serif;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:.9px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  background:linear-gradient(90deg,#ffffff 0%,#86efac 35%,#fde68a 68%,#ffffff 100%);
+  background-size:220% auto;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  animation:brandShimmer 5s linear infinite;
+}
+@keyframes brandShimmer{
+  0%{background-position:0% center}
+  100%{background-position:220% center}
+}
+.back-home-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 14px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#065f46,#047857);
+  border:1px solid rgba(134,239,172,.45);
+  color:#ecfdf5;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.2px;
+  white-space:nowrap;
+  transition:all .22s ease;
+  box-shadow:0 4px 12px rgba(0,0,0,.18);
+  flex-shrink:0;
+}
+.back-home-btn:hover{
+  background:var(--mint-bright);
+  color:#052e16;
+  border-color:var(--mint-bright);
+  transform:translateY(-1px);
+  box-shadow:0 8px 18px rgba(134,239,172,.35);
+}
+
+/* ================= HERO HEADER ================= */
+.top{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(640px 360px at 85% 20%, rgba(245,158,11,.28), transparent 62%),
+    radial-gradient(520px 340px at 15% 88%, rgba(56,189,248,.22), transparent 60%),
+    linear-gradient(135deg,#022c22 0%,#064e3b 42%,#047857 76%,#0f766e 100%);
+  color:#fff;
+  padding:36px 0 64px;
+  border-bottom:4px solid var(--gold-bright);
+}
+.top::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:38px 38px;
+  pointer-events:none;
+}
+.top::after{
+  content:"";
+  position:absolute;
+  right:-110px;
+  bottom:-170px;
+  width:420px;
+  height:420px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(251,191,36,.24) 0%,transparent 70%);
+  pointer-events:none;
+}
+.top .wrap{position:relative;z-index:2}
+
+.hero-grid{
+  display:grid;
+  grid-template-columns:1.25fr .75fr;
+  gap:28px;
+  align-items:center;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-bottom:20px;
+}
+.logo{
+  width:62px;
+  height:62px;
+  border-radius:18px;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 62px;
+  padding:6px;
+  box-shadow:0 12px 30px rgba(0,0,0,.26), 0 0 0 3px rgba(251,191,36,.5);
+}
 .brand-logo{width:100%;height:100%;object-fit:contain}
-.logo-fallback{display:none;color:var(--primary);font-weight:900;font-size:18px;letter-spacing:-1px}
-.brandname{font-weight:900;letter-spacing:1.2px;font-size:22px}
-.brandname span{color:#d8f36a}
-.tag{font-size:10.5px;opacity:.85;margin-top:3px;letter-spacing:.3px}
-.hero{padding:24px 0 4px}
-.hero h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 12px;letter-spacing:-.5px}
-.hero p{margin:0;opacity:.9;max-width:620px;line-height:1.65;font-size:15px}
-.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(216,243,106,.15);border:1px solid rgba(216,243,106,.35);border-radius:30px;padding:7px 14px;font-size:11px;font-weight:800;margin-top:16px;letter-spacing:.5px;color:#f4ffdf}
+.logo-fallback{display:none;color:var(--primary-dark);font-weight:900;font-size:20px;letter-spacing:-1px}
+.brandname{
+  font-weight:900;
+  letter-spacing:.9px;
+  font-size:23px;
+  line-height:1.15;
+}
+.brandname span{color:#fde047}
+.tag{
+  font-size:11px;
+  color:#a7f3d0;
+  margin-top:4px;
+  letter-spacing:.6px;
+  font-weight:700;
+}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  background:linear-gradient(135deg,rgba(251,191,36,.22),rgba(16,185,129,.22));
+  border:1px solid rgba(253,224,71,.5);
+  border-radius:999px;
+  padding:7px 15px;
+  font-size:11px;
+  font-weight:800;
+  margin-bottom:14px;
+  letter-spacing:.6px;
+  color:#fef9c3;
+  box-shadow:0 6px 18px rgba(0,0,0,.15);
+}
+.hero h1{
+  font-family:"Anek Bangla","Inter",sans-serif;
+  font-size:clamp(28px,4.2vw,42px);
+  font-weight:800;
+  line-height:1.14;
+  margin:0 0 14px;
+  letter-spacing:-.4px;
+}
+.hero h1 .hl-gold{
+  background:linear-gradient(90deg,#fde047,#fbbf24,#86efac);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.hero p{
+  margin:0;
+  color:#e2f7ee;
+  max-width:600px;
+  line-height:1.68;
+  font-size:15px;
+}
+.hero-highlights{
+  display:grid;
+  gap:11px;
+}
+.hero-stat-card{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:14px 16px;
+  border-radius:16px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  box-shadow:0 10px 26px rgba(0,0,0,.14);
+}
+.hero-stat-icon{
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  flex-shrink:0;
+}
+.hero-stat-icon.c1{background:linear-gradient(135deg,#10b981,#047857)}
+.hero-stat-icon.c2{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.hero-stat-icon.c3{background:linear-gradient(135deg,#38bdf8,#2563eb)}
+.hero-stat-card strong{display:block;font-size:13.5px;font-weight:800;color:#fff}
+.hero-stat-card small{display:block;font-size:11.5px;color:#d1fae5}
 
-/* WIZARD */
-.wizard-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0;background:#fff;padding:10px;border-radius:var(--radius-lg);border:1px solid var(--line);box-shadow:0 2px 8px rgba(10,123,92,.04)}
-.wizard-item{padding:12px 8px;border-radius:10px;background:transparent;color:var(--muted);text-align:center;font-size:11px;font-weight:700;transition:.2s;border:1.5px solid transparent;line-height:1.3}
-.wizard-item b{display:block;font-size:15px;margin-bottom:3px;color:inherit}
-.wizard-item.active{background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark);font-weight:800}
-.wizard-item.done{background:#f0faf5;border-color:#b5e5ce;color:var(--primary-dark)}
-.wizard-item.done b::after{content:" ✓";font-size:12px}
+/* ================= MAIN CONTAINER ================= */
+main.wrap{
+  margin-top:-36px;
+  position:relative;
+  z-index:5;
+  padding-bottom:44px;
+}
 
-/* CARDS */
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:24px;margin:16px 0;box-shadow:0 4px 20px rgba(10,123,92,.05)}
-.section-title{font-size:19px;font-weight:800;margin:0 0 6px;color:var(--primary-dark);letter-spacing:-.3px}
-.sub{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 16px}
+/* ================= WIZARD PROGRESS ================= */
+.wizard-progress{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin:0 0 22px;
+  background:rgba(255,255,255,.96);
+  backdrop-filter:blur(12px);
+  padding:12px;
+  border-radius:22px;
+  border:1px solid #d7e9df;
+  box-shadow:var(--shadow-lg);
+}
+.wizard-item{
+  position:relative;
+  padding:13px 10px;
+  border-radius:14px;
+  background:#f4f8f6;
+  color:var(--muted);
+  text-align:center;
+  font-size:11.5px;
+  font-weight:800;
+  transition:all .25s ease;
+  border:1.5px solid transparent;
+  line-height:1.25;
+  overflow:hidden;
+}
+.wizard-item b{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:#e2ece6;
+  color:#475c54;
+  font-size:12px;
+  font-weight:900;
+  margin:0 auto 5px;
+}
+.wizard-item span.step-lbl{display:block}
+.wizard-item.active[data-progress="1"]{
+  background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+  border-color:#059669;
+  color:#064e3b;
+  box-shadow:0 8px 20px rgba(5,150,105,.18);
+}
+.wizard-item.active[data-progress="1"] b{background:linear-gradient(135deg,#059669,#047857);color:#fff}
 
-/* AUDIENCE TABS */
-.audience-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 16px}
-.audience-tab{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;border:1.5px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--ink);transition:.2s}
-.audience-tab:hover{border-color:#b5d6c8;background:#fbfdfc}
-.audience-tab.active{border:2px solid var(--primary);background:linear-gradient(135deg,#f0faf5,#fff);box-shadow:0 4px 16px rgba(10,123,92,.1)}
-.audience-icon{font-size:28px;line-height:1}
-.audience-tab strong{display:block;font-size:15px;font-weight:800;margin-bottom:2px}
-.audience-tab small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.wizard-item.active[data-progress="2"]{
+  background:linear-gradient(135deg,#eff6ff,#dbeafe);
+  border-color:#2563eb;
+  color:#1e3a8a;
+  box-shadow:0 8px 20px rgba(37,99,235,.18);
+}
+.wizard-item.active[data-progress="2"] b{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff}
 
-/* CATEGORY TABS */
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:4px;background:var(--soft);border-radius:12px;width:fit-content}
-.tab{border:none;background:transparent;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:700;color:var(--muted);transition:.15s}
-.tab:hover{color:var(--primary-dark)}
-.tab.active{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(10,123,92,.25)}
+.wizard-item.active[data-progress="3"]{
+  background:linear-gradient(135deg,#fffbeb,#fef3c7);
+  border-color:#d97706;
+  color:#78350f;
+  box-shadow:0 8px 20px rgba(217,119,6,.2);
+}
+.wizard-item.active[data-progress="3"] b{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
 
-.category-intro{background:linear-gradient(120deg,#f0faf5,#fbfdfc);border:1px solid #d5e9de;border-radius:var(--radius);padding:14px 16px;margin:0 0 18px;font-size:13px;line-height:1.65;color:#315c4b}
+.wizard-item.active[data-progress="4"]{
+  background:linear-gradient(135deg,#f5f3ff,#ede9fe);
+  border-color:#7c3aed;
+  color:#4c1d95;
+  box-shadow:0 8px 20px rgba(124,58,237,.2);
+}
+.wizard-item.active[data-progress="4"] b{background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff}
 
-/* PLAN CARDS */
-.plan-section{margin-bottom:26px}
-.plan-section-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:13px 16px;background:linear-gradient(135deg,#f8fdfb,#f0faf5);border-radius:14px;border:1px solid #d5e9de}
-.plan-section-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.wizard-item.done{
+  background:linear-gradient(135deg,#ecfdf5,#f0fdf4);
+  border-color:#6ee7b7;
+  color:#065f46;
+}
+.wizard-item.done b{
+  background:#059669;
+  color:#fff;
+  font-size:0;
+}
+.wizard-item.done b::after{content:"✓";font-size:13px}
 
-.plan{border:1.5px solid var(--t-border, var(--line));border-radius:var(--radius-lg);background:#fff;overflow:hidden;transition:.22s;position:relative;display:flex;flex-direction:column}
-.plan:hover{border-color:var(--t-accent, #8dcbb0);box-shadow:0 8px 28px var(--t-shadow, rgba(10,123,92,.1));transform:translateY(-2px)}
-.plan.selected{border:2px solid var(--t-accent, var(--primary));box-shadow:0 0 0 4px var(--t-shadow, rgba(10,123,92,.1)),0 8px 28px var(--t-shadow, rgba(10,123,92,.12))}
-.plan-badge{position:absolute;top:12px;right:12px;background:var(--t-accent, var(--accent));color:#fff;font-size:9px;font-weight:900;padding:4px 10px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase;z-index:2}
-.plan.selected .plan-badge{background:var(--t-accent, var(--primary))}
+/* ================= CARDS ================= */
+.card{
+  background:var(--surface);
+  border:1px solid #d9eae1;
+  border-radius:var(--radius-lg);
+  padding:28px;
+  margin:18px 0;
+  box-shadow:var(--shadow-md);
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;
+  height:4px;
+  background:linear-gradient(90deg,#059669,#0891b2,#f59e0b,#7c3aed,#059669);
+  background-size:240% 100%;
+  animation:stripeMove 9s linear infinite;
+}
+@keyframes stripeMove{
+  0%{background-position:0% 0%}
+  100%{background-position:240% 0%}
+}
+.section-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:6px;
+}
+.step-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 12px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.4px;
+  text-transform:uppercase;
+}
+.step-chip.s1{background:#d1fae5;color:#065f46}
+.step-chip.s2{background:#dbeafe;color:#1e40af}
+.step-chip.s3{background:#fef3c7;color:#92400e}
+.step-chip.s4{background:#ede9fe;color:#5b21b6}
 
-.plan-head{padding:20px 20px 16px;background:var(--t-bg, linear-gradient(135deg,#f8fdfb,#fff));border-bottom:1px solid var(--t-border, var(--line))}
-.plan-kicker{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--t-accent, var(--primary));margin-bottom:8px}
-.plan-head h3{font-size:17px;line-height:1.35;margin:0 0 6px;font-weight:800;color:var(--ink);text-transform:uppercase}
-.plan-head .plan-sub{font-size:12px;color:var(--muted);font-weight:500}
-.plan-desc{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:8px;border-top:1px dashed var(--t-border);padding-top:8px;}
-.batch-chip{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:8px;background:var(--t-light, var(--primary-light));color:var(--t-dark, var(--primary-dark));font-size:10.5px;font-weight:700}
+.section-title{
+  font-family:"Anek Bangla","Inter",sans-serif;
+  font-size:clamp(21px,2.8vw,27px);
+  font-weight:800;
+  margin:6px 0 4px;
+  color:var(--primary-deep);
+  letter-spacing:-.2px;
+  line-height:1.25;
+}
+.sub{font-size:13.5px;color:var(--muted);line-height:1.65;margin:0 0 18px}
 
-.plan-body{padding:16px 20px 20px;flex:1;display:flex;flex-direction:column}
-.plan-price-hero{margin-bottom:16px;padding-bottom:16px;border-bottom:1px dashed var(--t-border, var(--line))}
-.price-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+/* ================= AUDIENCE TABS ================= */
+.audience-tabs{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin:20px 0 16px;
+}
+.audience-tab{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  text-align:left;
+  padding:18px 20px;
+  border:2px solid var(--line);
+  border-radius:18px;
+  background:linear-gradient(135deg,#fff,#f9fcfa);
+  color:var(--ink);
+  transition:all .22s ease;
+  box-shadow:var(--shadow-sm);
+}
+.audience-tab:hover{
+  transform:translateY(-2px);
+  border-color:#93c5b0;
+  box-shadow:var(--shadow-md);
+}
+.audience-tab[data-audience="adult"].active{
+  border-color:#059669;
+  background:linear-gradient(135deg,#ecfdf5 0%,#ffffff 100%);
+  box-shadow:0 10px 26px rgba(5,150,105,.16);
+}
+.audience-tab[data-audience="kids"].active{
+  border-color:#7c3aed;
+  background:linear-gradient(135deg,#f5f3ff 0%,#ffffff 100%);
+  box-shadow:0 10px 26px rgba(124,58,237,.16);
+}
+.audience-icon{
+  width:52px;
+  height:52px;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:27px;
+  background:#eef6f2;
+  flex-shrink:0;
+}
+.audience-tab[data-audience="adult"].active .audience-icon{background:linear-gradient(135deg,#10b981,#047857);color:#fff}
+.audience-tab[data-audience="kids"].active .audience-icon{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff}
+.audience-tab strong{display:block;font-size:16px;font-weight:800;margin-bottom:2px}
+.audience-tab small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+
+/* ================= CATEGORY TABS ================= */
+.tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:0 0 18px;
+  padding:6px;
+  background:#edf4f0;
+  border:1px solid #d7e7de;
+  border-radius:14px;
+  width:fit-content;
+}
+.tab{
+  border:none;
+  background:transparent;
+  border-radius:10px;
+  padding:10px 18px;
+  font-size:13px;
+  font-weight:800;
+  color:#486157;
+  transition:all .2s ease;
+}
+.tab:hover{color:var(--primary-deep);background:rgba(255,255,255,.6)}
+.tab[data-tab="group"].active{
+  background:linear-gradient(135deg,#064e3b,#059669);
+  color:#fff;
+  box-shadow:0 6px 16px rgba(5,150,105,.28);
+}
+.tab[data-tab="oneOnOne"].active{
+  background:linear-gradient(135deg,#b45309,#d97706);
+  color:#fff;
+  box-shadow:0 6px 16px rgba(217,119,6,.3);
+}
+
+.category-intro{
+  background:linear-gradient(120deg,#ecfdf5,#eff6ff 60%,#fffbeb);
+  border:1px solid #cce7d8;
+  border-left:5px solid #059669;
+  border-radius:14px;
+  padding:15px 18px;
+  margin:0 0 20px;
+  font-size:13.5px;
+  line-height:1.65;
+  color:#1f4739;
+}
+
+/* ================= PLAN CARDS ================= */
+.plan-section{margin-bottom:20px}
+.plan-section-header{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin-bottom:16px;
+  padding:14px 18px;
+  background:linear-gradient(135deg,#f0fdf7,#f8fafc);
+  border-radius:16px;
+  border:1px solid #d1e8dc;
+}
+.plan-section-icon{
+  font-size:24px;
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:var(--shadow-sm);
+}
+.plan-section-title-block{flex:1;min-width:0}
+.plan-section-title{font-size:16px;font-weight:900;color:var(--primary-deep);line-height:1.2}
+.plan-section-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.plan-section-count{
+  background:linear-gradient(135deg,#064e3b,#059669);
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+  padding:5px 12px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+
+.plan-section-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:18px;
+}
+
+.plan{
+  border:2px solid var(--t-border, var(--line));
+  border-radius:20px;
+  background:#fff;
+  overflow:hidden;
+  transition:all .24s ease;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  box-shadow:var(--shadow-sm);
+}
+.plan:hover{
+  border-color:var(--t-accent, #059669);
+  box-shadow:0 16px 36px var(--t-shadow, rgba(5,150,105,.16));
+  transform:translateY(-4px);
+}
+.plan.selected{
+  border:2.5px solid var(--t-accent, var(--primary));
+  box-shadow:0 0 0 4px var(--t-shadow, rgba(5,150,105,.16)), 0 16px 36px var(--t-shadow, rgba(5,150,105,.2));
+}
+.plan-badge{
+  position:absolute;
+  top:14px;
+  right:14px;
+  background:linear-gradient(135deg,#f59e0b,#d97706);
+  color:#fff;
+  font-size:10px;
+  font-weight:900;
+  padding:5px 11px;
+  border-radius:999px;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  z-index:2;
+  box-shadow:0 4px 12px rgba(217,119,6,.35);
+}
+.plan-head{
+  padding:22px 22px 16px;
+  background:var(--t-bg, linear-gradient(135deg,#f0fdf7,#fff));
+  border-bottom:1px solid var(--t-border, var(--line));
+}
+.plan-kicker{
+  font-size:10.5px;
+  font-weight:900;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--t-accent, var(--primary));
+  margin-bottom:8px;
+}
+.plan-head h3{
+  font-size:18px;
+  line-height:1.3;
+  margin:0 0 6px;
+  font-weight:900;
+  color:var(--ink);
+  text-transform:uppercase;
+}
+.plan-head .plan-sub{font-size:12.5px;color:var(--muted);font-weight:600}
+.plan-desc{
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.55;
+  margin-top:9px;
+  border-top:1px dashed var(--t-border);
+  padding-top:9px;
+}
+.batch-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-top:11px;
+  padding:5px 11px;
+  border-radius:999px;
+  background:var(--t-light, var(--primary-light));
+  color:var(--t-dark, var(--primary-dark));
+  font-size:11px;
+  font-weight:800;
+}
+
+.plan-body{padding:18px 22px 22px;flex:1;display:flex;flex-direction:column}
+.plan-price-hero{
+  margin-bottom:16px;
+  padding-bottom:16px;
+  border-bottom:1px dashed var(--t-border, var(--line));
+}
+.price-label{font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
 .price-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.price-amount{font-size:28px;font-weight:900;color:var(--t-accent, var(--primary));letter-spacing:-1px;line-height:1}
-.installment-note{font-size:11px;color:var(--muted);margin-top:4px;font-weight:600;}
+.price-amount{font-size:31px;font-weight:900;color:var(--t-accent, var(--primary));letter-spacing:-1px;line-height:1}
+.installment-note{
+  display:inline-block;
+  font-size:11.5px;
+  color:var(--t-dark, var(--primary-dark));
+  background:var(--t-light, var(--primary-light));
+  padding:3px 9px;
+  border-radius:8px;
+  margin-top:8px;
+  font-weight:700;
+}
 
-.plan-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:8px;margin-bottom:16px}
-.stat-pill{background:var(--t-soft, var(--soft));border-radius:10px;padding:10px 8px;text-align:center;border:1px solid var(--t-border, #eef5f1)}
-.stat-pill .stat-num{font-size:15px;font-weight:900;color:var(--t-dark, var(--primary-dark));line-height:1.1}
-.stat-pill .stat-lbl{font-size:9.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-top:3px}
+.plan-stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-bottom:16px;
+}
+.stat-pill{
+  background:var(--t-soft, var(--soft));
+  border-radius:12px;
+  padding:10px 6px;
+  text-align:center;
+  border:1px solid var(--t-border, #e6f2ec);
+}
+.stat-pill .stat-num{font-size:15px;font-weight:900;color:var(--t-dark, var(--primary-dark));line-height:1.15}
+.stat-pill .stat-lbl{font-size:9.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.35px;margin-top:3px}
 
-.plan-details-toggle{background:none;border:none;width:100%;text-align:left;padding:10px 0;font-size:12px;font-weight:700;color:var(--t-accent, var(--primary));display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--t-border, var(--line));margin-top:auto}
+.plan-details-toggle{
+  background:none;
+  border:none;
+  width:100%;
+  text-align:left;
+  padding:11px 0;
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--t-accent, var(--primary));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-top:1px solid var(--t-border, var(--line));
+  margin-top:auto;
+}
 .plan-details-toggle:hover{color:var(--t-dark, var(--primary-dark))}
 .plan-details-toggle::after{content:"▾";font-size:14px;transition:.2s;margin-left:8px}
 .plan-details-toggle.open::after{transform:rotate(180deg)}
-.plan-details-list{display:none;padding-top:12px;font-size:12px;line-height:1.8;color:#4a5f55}
+.plan-details-list{display:none;padding-top:10px;font-size:12px;line-height:1.75;color:#3d534b}
 .plan-details-list.open{display:block}
-.plan-details-list .row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dotted #eef5f1}
+.plan-details-list .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dotted #dce8e2}
 .plan-details-list .row:last-child{border-bottom:none}
 .plan-details-list .row .lbl{color:var(--muted);font-weight:600}
-.plan-details-list .row .val{font-weight:700;color:var(--ink);text-align:right}
+.plan-details-list .row .val{font-weight:800;color:var(--ink);text-align:right}
 
-/* Features List */
-.features-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-top:10px;}
-.features-box .title{font-size:12px;font-weight:800;color:#1e293b;margin-bottom:4px;}
-.features-box .subtitle{font-size:10.5px;color:#64748b;margin-bottom:8px;font-weight:500;}
-.features-list{list-style:none;padding:0;margin:0;display:grid;gap:6px;}
-.features-list li{font-size:11.5px;color:#1e293b;display:flex;align-items:flex-start;gap:6px;line-height:1.55;}
-.features-list li::before{content:"✓";color:var(--t-accent, var(--primary));font-weight:900;font-size:12px;flex-shrink:0;margin-top:1px;}
+.features-box{
+  background:linear-gradient(135deg,#f8fafc,#f1f5f9);
+  border:1px solid #e2e8f0;
+  border-radius:12px;
+  padding:13px;
+  margin-top:10px;
+}
+.features-box .title{font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:3px}
+.features-box .subtitle{font-size:11px;color:#475569;margin-bottom:8px;font-weight:500}
+.features-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.features-list li{font-size:11.5px;color:#1e293b;display:flex;align-items:flex-start;gap:7px;line-height:1.55}
+.features-list li::before{content:"✓";color:var(--t-accent, var(--primary));font-weight:900;font-size:12px;flex-shrink:0;margin-top:1px}
 
-/* Updated Select Button */
-.plan-select {
-  width: 100%;
-  border: 1px solid var(--t-border, var(--line));
-  border-radius: 11px;
-  padding: 14px;
-  background: var(--t-light, var(--primary-light));
-  color: var(--t-dark, var(--primary-dark));
-  font-weight: 900;
-  font-size: 13px;
-  margin-top: 14px;
-  transition: all 0.2s ease;
-  letter-spacing: 0.3px;
+.plan-select{
+  width:100%;
+  border:1.5px solid var(--t-border, var(--line));
+  border-radius:12px;
+  padding:14px;
+  background:#064e3b;
+  color:#ecfdf5;
+  font-weight:800;
+  font-size:13.5px;
+  margin-top:14px;
+  transition:all .2s ease;
+  letter-spacing:.3px;
+  box-shadow:0 6px 14px rgba(6,78,59,.18);
 }
-.plan-select:hover {
-  background: var(--t-accent, var(--primary));
-  color: #fff;
-  border-color: var(--t-accent);
-  box-shadow: 0 4px 12px var(--t-shadow, rgba(10,123,92,0.2));
-  transform: translateY(-1px);
+.plan-select:hover{
+  background:var(--mint-bright);
+  color:#052e16;
+  border-color:var(--mint-bright);
+  transform:translateY(-1px);
+  box-shadow:0 10px 20px rgba(134,239,172,.35);
 }
-.plan.selected .plan-select {
-  background: var(--t-accent, var(--primary));
-  color: #fff;
-  border-color: var(--t-accent);
-  box-shadow: 0 4px 12px var(--t-shadow, rgba(10,123,92,0.2));
+.plan.selected .plan-select{
+  background:linear-gradient(135deg,var(--t-accent,#059669),var(--t-dark,#064e3b));
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 8px 20px var(--t-shadow,rgba(5,150,105,.3));
 }
 
-/* PAYMENT OPTIONS DUAL COLUMN */
-.payment-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
-@media(max-width:600px){.payment-cols{grid-template-columns:1fr}}
-.pay-card{border:2px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;transition:.2s;position:relative;background:#fff}
-.pay-card:hover{border-color:#b5d6c8;background:#fbfdfc}
-.pay-card.active{border-color:var(--primary);background:var(--primary-light);box-shadow:0 0 0 3px rgba(10,123,92,.1)}
-.pay-card-header{font-size:14px;font-weight:800;color:var(--primary-dark);margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.pay-card-body{font-size:12.5px;line-height:1.7;color:var(--ink)}
+/* ================= PAYMENT OPTIONS ================= */
+.payment-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:640px){.payment-cols{grid-template-columns:1fr}}
+.pay-card{
+  border:2px solid var(--line);
+  border-radius:18px;
+  padding:18px;
+  cursor:pointer;
+  transition:all .2s ease;
+  position:relative;
+  background:linear-gradient(135deg,#fff,#fafdfb);
+}
+.pay-card:hover{border-color:#93c5b0;transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.pay-card.active{
+  border-color:#059669;
+  background:linear-gradient(135deg,#ecfdf5,#ffffff);
+  box-shadow:0 0 0 4px rgba(5,150,105,.12), var(--shadow-md);
+}
+.pay-card-header{
+  font-size:15px;
+  font-weight:900;
+  color:var(--primary-deep);
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.pay-card-header input[type=radio]{width:18px;height:18px;accent-color:var(--primary);margin:0}
+.pay-card-body{font-size:13px;line-height:1.7;color:var(--ink)}
 .pay-row{display:flex;justify-content:space-between;padding:4px 0}
-.pay-row.total{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-weight:900;font-size:14px;color:var(--primary)}
-.inst-check-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid var(--line);margin-bottom:6px;transition:.15s}
+.pay-row.total{border-top:1.5px dashed var(--line);margin-top:8px;padding-top:10px;font-weight:900;font-size:15px;color:var(--primary-dark)}
+.inst-check-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:9px 12px;
+  border-radius:10px;
+  background:#fff;
+  border:1.5px solid var(--line);
+  margin-bottom:7px;
+  transition:.15s;
+}
 .inst-check-item:last-child{margin-bottom:0}
-.inst-check-item.active{border-color:var(--primary);background:#f0faf5}
-.inst-check-item label{display:flex;align-items:center;gap:8px;cursor:pointer;width:100%;margin:0;font-size:12px;font-weight:700;color:var(--ink)}
-.inst-check-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--primary);margin:0}
-.due-text{font-size:11px;color:var(--danger);font-weight:700;margin-top:8px;text-align:right;display:block}
+.inst-check-item.active{border-color:#059669;background:#ecfdf5}
+.inst-check-item input[type=checkbox]{width:17px;height:17px;accent-color:var(--primary);margin:0}
+.due-text{font-size:11.5px;color:var(--danger);font-weight:800;margin-top:8px;text-align:right;display:block}
 
-/* FORM */
-.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+/* ================= FORM ================= */
+.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .field{min-width:0}
 .field.full{grid-column:1/-1}
-label{display:block;font-size:11.5px;font-weight:700;margin:0 0 7px;color:#34415b;letter-spacing:.2px}
+label{display:block;font-size:12px;font-weight:800;margin:0 0 7px;color:#233830;letter-spacing:.15px}
 .req{color:var(--danger)}
-input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;background:#fbfdfc;outline:none;color:var(--ink);font-size:14px;transition:.15s}
-input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(10,123,92,.1)}
-input[type=file]{padding:10px;background:#fff}
+input,select,textarea{
+  width:100%;
+  border:1.5px solid #d5e5dd;
+  border-radius:12px;
+  padding:12px 14px;
+  background:#fbfefd;
+  outline:none;
+  color:var(--ink);
+  font-size:14px;
+  transition:all .18s ease;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--primary);
+  background:#fff;
+  box-shadow:0 0 0 4px rgba(5,150,105,.12);
+}
+input[type=file]{
+  padding:10px;
+  background:#f4fbf8;
+  border-style:dashed;
+  border-color:#86c5ab;
+}
 input[type=checkbox]{width:auto;accent-color:var(--primary)}
-.checkline{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.6;margin:12px 0}
+.checkline{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.62;margin:12px 0;cursor:pointer}
 .checkline input{margin-top:3px;flex-shrink:0;width:18px;height:18px}
 
-/* BUTTONS */
-.btn{border:none;border-radius:11px;padding:13px 20px;background:var(--primary);color:#fff;font-weight:800;font-size:13.5px;transition:.15s;letter-spacing:.2px;box-shadow:0 2px 8px rgba(10,123,92,.2)}
-.btn:hover{background:var(--primary-dark)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.orange{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(230,168,23,.25)}
-.btn.orange:hover{background:#c99310}
-.btn.light{background:var(--primary-light);color:var(--primary-dark);box-shadow:none}
-.btn.light:hover{background:#d4ede1}
-.wizard-nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px;align-items:stretch}
-.wizard-nav .btn{min-width:130px}
+/* ================= BUTTONS (Dark Emerald → Bright Mint Hover) ================= */
+.btn{
+  border:1px solid transparent;
+  border-radius:12px;
+  padding:13px 22px;
+  background:linear-gradient(135deg,#064e3b,#059669);
+  color:#fff;
+  font-weight:800;
+  font-size:14px;
+  transition:all .2s ease;
+  letter-spacing:.2px;
+  box-shadow:0 8px 18px rgba(5,150,105,.24);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.btn:hover{
+  background:var(--mint-bright);
+  color:#052e16;
+  border-color:#4ade80;
+  transform:translateY(-2px);
+  box-shadow:0 10px 24px rgba(134,239,172,.38);
+}
+.btn:disabled{opacity:.48;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn.orange{
+  background:linear-gradient(135deg,#d97706,#f59e0b);
+  color:#fff;
+  box-shadow:0 8px 18px rgba(217,119,6,.28);
+}
+.btn.orange:hover{
+  background:var(--mint-bright);
+  color:#052e16;
+  border-color:#4ade80;
+  box-shadow:0 10px 24px rgba(134,239,172,.38);
+}
+.btn.light{
+  background:#eaf6f0;
+  color:var(--primary-dark);
+  border:1.5px solid #bfe0cf;
+  box-shadow:none;
+}
+.btn.light:hover{
+  background:var(--mint-bright);
+  color:#052e16;
+  border-color:#4ade80;
+}
+.btn.wa-green{
+  background:linear-gradient(135deg,#047857,#16a34a);
+  color:#fff;
+  box-shadow:0 8px 20px rgba(22,163,74,.28);
+}
+.btn.wa-green:hover{
+  background:var(--mint-bright);
+  color:#052e16;
+  border-color:#4ade80;
+}
+.wizard-nav{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:24px;
+  padding-top:18px;
+  border-top:1px dashed var(--line);
+  align-items:stretch;
+}
+.wizard-nav .btn{min-width:155px}
 
-/* NOTICES */
-.notice{border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.6;margin:14px 0}
-.info{background:#eaf6f8;border:1px solid #cce8eb;color:#17616b}
-.warn{background:#fff6e4;border:1px solid #f4dfb1;color:#80560d}
-.good{background:#e4f7ed;border:1px solid #bfe8d0;color:#126044}
-.bad{background:#fff0f0;border:1px solid #ffd1d1;color:#9c2424}
+/* ================= NOTICES ================= */
+.notice{
+  border-radius:14px;
+  padding:14px 16px;
+  font-size:13px;
+  line-height:1.62;
+  margin:14px 0;
+  font-weight:500;
+}
+.info{background:linear-gradient(135deg,#ecfeff,#eff6ff);border:1px solid #bae6fd;color:#0c4a6e}
+.warn{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fcd34d;color:#78350f}
+.good{background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1px solid #6ee7b7;color:#064e3b}
+.bad{background:linear-gradient(135deg,#fff1f2,#ffe4e6);border:1px solid #fda4af;color:#881337}
 
-/* SUMMARY BANNER */
-.plan-summary-banner{background:linear-gradient(135deg,#f0faf5,#fbfdfc);border:1.5px solid #b5e5ce;border-radius:14px;padding:14px 18px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 2px 10px rgba(10,123,92,.06)}
-.plan-summary-banner .plan-name{font-size:14.5px;font-weight:800;color:var(--primary-dark);margin:0;line-height:1.4;text-transform:uppercase}
-.plan-summary-banner .plan-meta{font-size:11.5px;color:var(--muted);margin-top:3px;font-weight:600}
+/* ================= SUMMARY BANNER ================= */
+.plan-summary-banner{
+  background:linear-gradient(135deg,#ecfdf5,#eff6ff 60%,#fffbeb);
+  border:1.5px solid #99e2c1;
+  border-radius:16px;
+  padding:15px 18px;
+  margin-bottom:22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  box-shadow:0 6px 18px rgba(5,150,105,.08);
+}
+.plan-summary-banner .plan-name{font-size:15px;font-weight:900;color:var(--primary-deep);margin:0;line-height:1.35;text-transform:uppercase}
+.plan-summary-banner .plan-meta{font-size:12px;color:#3d5c50;margin-top:3px;font-weight:700}
 
-/* SUMMARY BOX */
-.summary{background:linear-gradient(135deg,#f6faf8,#fbfdfc);border:1px solid var(--line);border-radius:13px;padding:16px}
-.sumrow{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:7px 0;align-items:flex-start}
+/* ================= SUMMARY BOX ================= */
+.summary{
+  background:linear-gradient(135deg,#f3fbf7,#f8fafc);
+  border:1.5px solid #d2e7dc;
+  border-radius:16px;
+  padding:18px;
+}
+.sumrow{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:7px 0;align-items:flex-start}
 .sumrow span{color:var(--muted);font-weight:600}
-.sumrow strong{color:var(--ink);font-weight:700}
-.sumrow.total{border-top:1.5px solid var(--line);margin-top:6px;padding-top:14px;font-size:17px;font-weight:900;color:var(--primary);align-items:center}
-.sumrow.total span,.sumrow.total strong{color:var(--primary);font-weight:900}
+.sumrow strong{color:var(--ink);font-weight:800;text-align:right}
+.sumrow.total{
+  border-top:2px dashed #bfe0cf;
+  margin-top:8px;
+  padding-top:14px;
+  font-size:18px;
+  font-weight:900;
+  color:var(--primary-dark);
+  align-items:center;
+}
+.sumrow.total span,.sumrow.total strong{color:var(--primary-dark);font-weight:900}
 
-/* COUPON */
+/* ================= COUPON ================= */
 .coupon-row{display:flex;gap:10px}
-.coupon-row input{flex:1}
-#couponMessage{font-size:11.5px;margin-top:8px;font-weight:600}
+.coupon-row input{
+  flex:1;
+  border-color:#c4b5fd;
+  background:#faf5ff;
+  font-weight:800;
+  letter-spacing:.8px;
+}
+.coupon-row input:focus{border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,.14)}
+#couponMessage{font-size:12px;margin-top:8px;font-weight:700}
 
-/* PAY BOX */
-.pay-box{border:1.5px dashed #b8d8cc;border-radius:16px;padding:20px;margin:16px 0;background:linear-gradient(145deg,#f9fdfb,#fff);text-align:center}
-.pay-box h3{margin:0 0 8px;color:var(--primary-dark);font-size:17px;font-weight:900}
-.pay-box .tiny{margin:0 0 14px}
-.qr-img{display:block;width:min(100%,280px);aspect-ratio:1/1;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px;margin:0 auto}
-.upi-box{margin-top:16px;text-align:left;background:var(--accent-light);border:1px solid #f4dfb1;border-radius:12px;padding:14px}
-.upi-label{font-size:11px;font-weight:900;color:#80560d;margin-bottom:8px;letter-spacing:.5px}
+/* ================= PAY BOX ================= */
+.pay-box{
+  border:2px dashed #6ee7b7;
+  border-radius:20px;
+  padding:24px;
+  margin:18px 0;
+  background:radial-gradient(circle at top,#ecfdf5 0%,#ffffff 65%);
+  text-align:center;
+  box-shadow:var(--shadow-sm);
+}
+.pay-box h3{margin:0 0 6px;color:var(--primary-deep);font-size:19px;font-weight:900}
+.pay-box .tiny{margin:0 0 16px}
+.qr-img{
+  display:block;
+  width:min(100%,280px);
+  aspect-ratio:1/1;
+  object-fit:contain;
+  background:#fff;
+  border:2px solid #d1fae5;
+  border-radius:18px;
+  padding:10px;
+  margin:0 auto;
+  box-shadow:0 12px 30px rgba(6,78,59,.12);
+}
+.upi-box{
+  margin-top:18px;
+  text-align:left;
+  background:linear-gradient(135deg,#fffbeb,#fef3c7);
+  border:1.5px solid #fcd34d;
+  border-radius:14px;
+  padding:15px;
+}
+.upi-label{font-size:11px;font-weight:900;color:#92400e;margin-bottom:8px;letter-spacing:.6px}
 .upi-row{display:flex;align-items:center;gap:10px}
-.upi-id{font-size:14px;color:#573b0b;font-weight:800;overflow-wrap:anywhere;flex:1;word-break:break-all}
+.upi-id{font-size:15px;color:#451a03;font-weight:900;overflow-wrap:anywhere;flex:1;word-break:break-all}
 .payable-note{text-align:left;margin-top:14px;margin-bottom:0}
-.payable-note b{font-size:15px}
+.payable-note b{font-size:16px}
 
-/* CONSENT */
-.consent-card{background:#f8fbf9;border:1px solid #dfeae4;border-left:4px solid var(--primary);border-radius:12px;padding:14px 16px;margin:12px 0;color:#284d3d}
-.consent-card strong{display:block;font-size:14px;margin-bottom:6px;color:var(--primary-dark)}
-.consent-card p{font-size:13px;line-height:1.65;margin:0}
-.consent-card p+p{margin-top:8px}
-.consent-card .bn{background:rgba(10,123,92,.04);padding:8px 10px;border-radius:8px;font-size:12.5px;margin-top:8px;border-left:2px solid #b5e5ce}
-.consent-agree{background:var(--accent-light);border:2px solid #f0cd7a;border-radius:12px;padding:14px}
-.consent-installment{background:#fff0f0;border:2px solid #ffd1d1;border-radius:12px;padding:14px;margin-top:14px;}
+/* ================= CONSENT CARDS (Multi-Color Left Accents) ================= */
+.consent-card{
+  background:#fafdfb;
+  border:1px solid #dbeae2;
+  border-left:5px solid #059669;
+  border-radius:14px;
+  padding:15px 18px;
+  margin:12px 0;
+  color:#213d32;
+  box-shadow:0 3px 10px rgba(2,44,34,.03);
+}
+.consent-card.c-blue{border-left-color:#2563eb;background:#f8fbff}
+.consent-card.c-indigo{border-left-color:#4f46e5;background:#f9f8ff}
+.consent-card.c-amber{border-left-color:#d97706;background:#fffdf5}
+.consent-card.c-teal{border-left-color:#0891b2;background:#f6fdff}
+.consent-card.c-rose{border-left-color:#e11d48;background:#fff5f7}
+.consent-card strong{display:block;font-size:14px;margin-bottom:6px;color:var(--primary-deep);font-weight:900}
+.consent-card.c-rose strong{color:#9f1239}
+.consent-card p{font-size:13.5px;line-height:1.65;margin:0}
+.consent-agree{
+  background:linear-gradient(135deg,#fffbeb,#fef3c7);
+  border:2px solid #f59e0b;
+  border-radius:14px;
+  padding:14px 16px;
+}
+.consent-installment{
+  background:linear-gradient(135deg,#fff1f2,#ffe4e6);
+  border:2px solid #fb7185;
+  border-radius:14px;
+  padding:15px 16px;
+  margin-top:14px;
+}
 
-/* SUCCESS */
-.successbox{text-align:center;padding:28px 16px}
-.successicon{font-size:52px;line-height:1}
-.successbox h2{margin:10px 0 8px;font-size:24px;color:var(--primary-dark)}
+/* ================= SUCCESS ================= */
+.successbox{text-align:center;padding:30px 16px 14px}
+.successicon{
+  width:78px;height:78px;
+  margin:0 auto 14px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#10b981,#047857);
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:38px;
+  box-shadow:0 14px 32px rgba(5,150,105,.32);
+}
+.successbox h2{
+  font-family:"Anek Bangla","Inter",sans-serif;
+  margin:6px 0 8px;
+  font-size:28px;
+  color:var(--primary-deep);
+}
 .successbox .sub{margin-bottom:16px}
-#applicationId{font-family:'Courier New',monospace;background:var(--primary-light);color:var(--primary-dark);padding:8px 16px;border-radius:8px;display:inline-block;font-size:13px;font-weight:800;letter-spacing:1px}
+#applicationId{
+  font-family:'Courier New',monospace;
+  background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+  border:1.5px solid #6ee7b7;
+  color:var(--primary-deep);
+  padding:10px 18px;
+  border-radius:12px;
+  display:inline-block;
+  font-size:14px;
+  font-weight:900;
+  letter-spacing:1px;
+}
 
-.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.tiny{font-size:11px;color:var(--muted);line-height:1.6}
-.footer{text-align:center;color:var(--muted);font-size:11.5px;padding:32px 16px;line-height:1.7}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;justify-content:center}
+.tiny{font-size:11.5px;color:var(--muted);line-height:1.6}
 
-/* MOBILE */
+/* ================= FOOTER ================= */
+.footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:12.5px;
+  padding:28px 18px;
+  margin-top:26px;
+  border-top:1px solid #d5e5dd;
+  line-height:1.85;
+}
+.footer-brand{font-weight:900;color:var(--primary-deep);font-size:13.5px}
+.footer-links{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.footer-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 15px;
+  border-radius:999px;
+  background:#064e3b;
+  color:#ecfdf5;
+  font-size:12px;
+  font-weight:800;
+  transition:all .2s ease;
+}
+.footer-pill:hover{background:var(--mint-bright);color:#052e16;transform:translateY(-1px)}
+.footer-pill.alt{background:#fff;color:var(--primary-deep);border:1.5px solid #bfe0cf}
+.footer-pill.alt:hover{background:var(--mint-bright);color:#052e16;border-color:#4ade80}
+
+/* ================= TOAST ================= */
+.toast-container{
+  position:fixed;
+  top:68px;
+  right:18px;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  max-width:340px;
+  pointer-events:none;
+}
+.toast{
+  pointer-events:auto;
+  padding:13px 16px;
+  border-radius:14px;
+  background:#022c22;
+  color:#ecfdf5;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.45;
+  box-shadow:0 14px 30px rgba(2,44,34,.28);
+  border-left:5px solid #4ade80;
+  animation:toastIn .25s ease;
+}
+.toast.warn{border-left-color:#fbbf24}
+.toast.err{border-left-color:#fb7185}
+@keyframes toastIn{
+  from{opacity:0;transform:translateX(20px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:20px}
+  .hero-highlights{grid-template-columns:repeat(3,1fr)}
+}
 @media(max-width:768px){
-  .wrap{padding:14px}
-  .card{padding:18px;border-radius:16px}
-  .hero{padding:18px 0 0}
-  .hero h1{font-size:24px}
-  .hero p{font-size:14px}
+  .wrap{padding:0 14px}
+  .sticky-inner{padding:9px 14px}
+  .top{padding:26px 0 54px}
+  .card{padding:20px;border-radius:18px}
+  .hero-highlights{grid-template-columns:1fr}
   .fieldgrid{grid-template-columns:1fr}
   .field.full{grid-column:auto}
-  .wizard-progress{padding:8px;gap:6px}
-  .wizard-item{padding:9px 4px;font-size:10px}
-  .wizard-item b{font-size:13px}
+  .wizard-progress{padding:9px;gap:6px;border-radius:18px}
+  .wizard-item{padding:10px 4px;font-size:10px;border-radius:11px}
+  .wizard-item b{width:24px;height:24px;font-size:11px}
   .wizard-nav{flex-direction:column}
   .wizard-nav .btn{width:100%}
   .btnrow{flex-direction:column}
   .btnrow .btn{width:100%}
   .plan-summary-banner{flex-direction:column;align-items:flex-start}
-  .plan-summary-banner > div:last-child{width:100%;justify-content:flex-end;display:flex;align-items:center;}
+  .plan-summary-banner > div:last-child{width:100%;display:flex;justify-content:flex-end}
+  .toast-container{left:14px;right:14px;max-width:none;top:auto;bottom:18px}
 }
 @media(max-width:640px){
   .plan-section-grid{grid-template-columns:1fr}
 }
 @media(max-width:520px){
-  .wrap{padding:11px}
-  .card{padding:16px}
-  .hero h1{font-size:22px}
-  .brandname{font-size:18px}
-  .audience-tab{padding:13px 12px;gap:10px}
-  .audience-icon{font-size:24px}
-  .audience-tab strong{font-size:13.5px}
-  .audience-tab small{font-size:10px}
-  .plan-stats{grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:6px}
-  .stat-pill{padding:8px 4px}
-  .stat-pill .stat-num{font-size:13px}
-  .stat-pill .stat-lbl{font-size:8.5px}
-  .price-amount{font-size:25px}
+  .sticky-title{font-size:11.5px;letter-spacing:.4px}
+  .back-home-btn{padding:7px 11px;font-size:11px}
+  .brandname{font-size:19px}
+  .logo{width:52px;height:52px;flex:0 0 52px}
+  .audience-tabs{gap:10px}
+  .audience-tab{padding:13px 11px;gap:10px;flex-direction:column;align-items:flex-start}
+  .audience-icon{width:42px;height:42px;font-size:22px}
+  .audience-tab strong{font-size:14px}
+  .audience-tab small{font-size:11px}
+  .tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .tab{padding:9px 8px;font-size:12px;text-align:center}
+  .price-amount{font-size:26px}
   input,select,textarea{font-size:16px}
   .coupon-row{flex-direction:column}
 }
@@ -293,37 +1203,84 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
 </head>
 <body>
 
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<!-- STICKY TOP BAR WITH BACK LINK -->
+<div class="sticky-bar">
+  <div class="sticky-inner">
+    <a class="sticky-brand" href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/?skipSplash=1#home">
+      <span class="radar-dot" aria-hidden="true"></span>
+      <img class="sticky-logo" src="logo.png" alt="English Spur Institute" onerror="this.style.display='none'">
+      <span class="sticky-title">ENGLISH SPUR INSTITUTE</span>
+    </a>
+    <a class="back-home-btn" href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/?skipSplash=1#home">← Back to Main Site</a>
+  </div>
+</div>
+
 <header class="top">
   <div class="wrap">
-    <div class="brand">
-      <div class="logo">
-        <img class="brand-logo" src="logo.png" alt="English Spur" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-        <span class="logo-fallback">ES</span>
-      </div>
+    <div class="hero-grid">
       <div>
-        <div class="brandname">ENGLISH <span>SPUR</span></div>
-        <div class="tag">ENGLISH SPUR INSTITUTE · ESTD. 2020</div>
+        <div class="brand">
+          <div class="logo">
+            <img class="brand-logo" src="logo.png" alt="English Spur Institute" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <span class="logo-fallback">ES</span>
+          </div>
+          <div>
+            <div class="brandname">ENGLISH SPUR <span>INSTITUTE</span></div>
+            <div class="tag">ESTD. 2020 · ONLINE &amp; SKILL TRAINING HUB</div>
+          </div>
+        </div>
+        <div class="hero">
+          <div class="pill">✦ OFFICIAL ONLINE ADMISSION PORTAL</div>
+          <h1>Start Your <span class="hl-gold">English Learning</span> Journey &amp; Essential Modern Skills</h1>
+          <p>Choose an available course or batch, complete your admission application in 4 quick steps, and send your generated Application PDF directly to English Spur Institute on WhatsApp.</p>
+        </div>
       </div>
-    </div>
-    <div class="hero">
-      <h1>Start Your English Learning Journey and Other Useful  Skills</h1>
-      <p>Choose an available course or batch, complete your admission application and send your application PDF to English Spur on WhatsApp.</p>
-      <div class="pill">✦ ONLINE ADMISSION APPLICATION</div>
+
+      <div class="hero-highlights">
+        <div class="hero-stat-card">
+          <div class="hero-stat-icon c1">🎯</div>
+          <div>
+            <strong>Adult &amp; Kids Batches</strong>
+            <small>Group &amp; Personal One-to-One plans</small>
+          </div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-icon c2">💳</div>
+          <div>
+            <strong>Flexible Fee Options</strong>
+            <small>Full Payment or Easy Installments</small>
+          </div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-icon c3">📄</div>
+          <div>
+            <strong>Instant Application PDF</strong>
+            <small>Generated right on your device</small>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <div class="wizard-progress" aria-label="Application steps">
-    <div class="wizard-item active" data-progress="1"><b>01</b>Course</div>
-    <div class="wizard-item" data-progress="2"><b>02</b>Applicant</div>
-    <div class="wizard-item" data-progress="3"><b>03</b>Payment</div>
-    <div class="wizard-item" data-progress="4"><b>04</b>Consent</div>
+    <div class="wizard-item active" data-progress="1"><b>01</b><span class="step-lbl">Course</span></div>
+    <div class="wizard-item" data-progress="2"><b>02</b><span class="step-lbl">Applicant</span></div>
+    <div class="wizard-item" data-progress="3"><b>03</b><span class="step-lbl">Payment</span></div>
+    <div class="wizard-item" data-progress="4"><b>04</b><span class="step-lbl">Consent</span></div>
   </div>
 
   <!-- STEP 1 -->
   <section class="card wizard-panel" data-step="1">
-    <h2 class="section-title">Step 1 of 4 · Choose Your Course</h2>
+    <div class="section-head">
+      <div>
+        <span class="step-chip s1">Step 1 of 4</span>
+        <h2 class="section-title">Choose Your Course</h2>
+      </div>
+    </div>
     <p class="sub bn">অ্যাডমিন কর্তৃক প্রকাশিত এবং সক্রিয় Course ও Batch-গুলিই এখানে দেখা যাবে।</p>
 
     <div id="loadState" class="notice info">Loading current plans…</div>
@@ -348,7 +1305,7 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
     <div id="plans"></div>
 
     <div class="wizard-nav">
-      <span></span>
+      <a class="btn light" href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/?skipSplash=1#home">← Main Site</a>
       <button type="button" class="btn" onclick="goStep(2)">Continue to Applicant Details →</button>
     </div>
   </section>
@@ -361,11 +1318,16 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
         <p class="plan-meta"><span id="sumMeta2"></span></p>
       </div>
       <div>
-        <button type="button" class="btn light" style="padding:8px 14px;font-size:12px;" onclick="goStep(1)">Change</button>
+        <button type="button" class="btn light" style="padding:8px 14px;font-size:12px;" onclick="goStep(1)">Change Plan</button>
       </div>
     </div>
 
-    <h2 class="section-title">Step 2 of 4 · Applicant Details</h2>
+    <div class="section-head">
+      <div>
+        <span class="step-chip s2">Step 2 of 4</span>
+        <h2 class="section-title">Applicant Details</h2>
+      </div>
+    </div>
     <p class="sub bn">সঠিক তথ্য দিন। আবেদন Finalize করার পরে এই Portal থেকে তথ্য পরিবর্তন করা যাবে না।</p>
 
     <form id="applicationForm">
@@ -374,7 +1336,7 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
         <div class="field"><label>Mobile Number <span class="req">*</span></label><input id="mobile" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></div>
         <div class="field"><label>Date of Birth <span class="req">*</span></label><input id="dob" required type="date"></div>
         <div class="field"><label>Gender</label><select id="gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
-        
+
         <div class="field full">
             <label>Full Address with PIN code <span class="req">*</span></label>
             <textarea id="address" required rows="3" placeholder="House/Village, Post Office, Police Station, District, State, PIN Code"></textarea>
@@ -413,15 +1375,20 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
         <p class="plan-meta"><span id="sumMeta3"></span></p>
       </div>
       <div>
-        <button type="button" class="btn light" style="padding:8px 14px;font-size:12px;" onclick="goStep(1)">Change</button>
+        <button type="button" class="btn light" style="padding:8px 14px;font-size:12px;" onclick="goStep(1)">Change Plan</button>
       </div>
     </div>
 
-    <h2 class="section-title">Step 3 of 4 · Payment Details</h2>
+    <div class="section-head">
+      <div>
+        <span class="step-chip s3">Step 3 of 4</span>
+        <h2 class="section-title">Payment Details</h2>
+      </div>
+    </div>
     <p class="sub">Choose your preferred payment method. <strong>Each coupon can be used only once per student.</strong></p>
 
     <div class="coupon-row">
-      <input id="couponCode" autocomplete="off" placeholder="ENTER COUPON CODE" style="text-transform:uppercase">
+      <input id="couponCode" autocomplete="off" placeholder="🎟️ ENTER COUPON CODE" style="text-transform:uppercase">
     </div>
     <div id="couponMessage" class="tiny" style="margin-top:8px">No coupon applied.</div>
 
@@ -439,14 +1406,14 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
       <h3>📱 Scan QR Code to Pay</h3>
       <p class="tiny">Open Google Pay / PhonePe / Paytm / any UPI app and scan this code.</p>
       <a href="SOVAN%20KAPRI%20GOOGLE%20PAY.jpg" target="_blank" rel="noopener" style="display:inline-block;max-width:100%">
-        <img id="paymentQrImage" src="SOVAN%20KAPRI%20GOOGLE%20PAY.jpg" alt="English Spur UPI QR" class="qr-img" onerror="this.style.display='none';document.getElementById('qrMissingNote').classList.remove('hidden')">
+        <img id="paymentQrImage" src="SOVAN%20KAPRI%20GOOGLE%20PAY.jpg" alt="English Spur Institute UPI QR" class="qr-img" onerror="this.style.display='none';document.getElementById('qrMissingNote').classList.remove('hidden')">
       </a>
       <div id="qrMissingNote" class="notice warn hidden" style="text-align:left;margin:10px 0 0">QR image not found. Please place <b>SOVAN KAPRI GOOGLE PAY.jpg</b> next to index.html.</div>
       <div class="upi-box">
-        <div class="upi-label">YOUR UPI ID</div>
+        <div class="upi-label">OFFICIAL UPI ID</div>
         <div class="upi-row">
           <strong id="upiIdText" class="upi-id">sovankapri-1@okhdfcbank</strong>
-          <button type="button" class="btn orange" style="padding:9px 14px;flex-shrink:0;font-size:12px" onclick="copyPortalUpi()">Copy</button>
+          <button type="button" class="btn orange" style="padding:9px 16px;flex-shrink:0;font-size:12px" onclick="copyPortalUpi()">Copy UPI</button>
         </div>
       </div>
       <div class="notice good payable-note"><b>Amount to Pay Now: <span id="paymentPayableAmount">Rs.0.00</span></b><br><span class="tiny">Please pay the exact amount shown here.</span></div>
@@ -457,7 +1424,7 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
       <div class="field"><label>Transaction / UTR ID (12 digits) <span class="req">*</span></label><input id="transactionId" required inputmode="numeric" maxlength="12" minlength="12" pattern="[0-9]{12}" placeholder="12-digit transaction / UTR ID"></div>
       <div class="field"><label>Payment Date <span class="req">*</span></label><input id="paymentDate" type="date" required></div>
       <div class="field"><label>Amount Paid (₹) <span class="req">*</span></label><input id="amountPaid" type="number" min="1" step="0.01" required placeholder="Amount actually paid"></div>
-      <div class="field full"><label>Payment Screenshot <span class="req">*</span></label><input id="paymentShot" type="file" accept="image/*" required><div class="tiny">Screenshot will be embedded in your Application PDF.</div></div>
+      <div class="field full"><label>Payment Screenshot <span class="req">*</span></label><input id="paymentShot" type="file" accept="image/*" required><div class="tiny" style="margin-top:4px">Screenshot will be embedded in your Application PDF.</div></div>
     </div>
 
     <div class="wizard-nav">
@@ -474,29 +1441,34 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
         <p class="plan-meta"><span id="sumMeta4"></span></p>
       </div>
       <div>
-        <button type="button" class="btn light" style="padding:8px 14px;font-size:12px;" onclick="goStep(1)">Change</button>
+        <button type="button" class="btn light" style="padding:8px 14px;font-size:12px;" onclick="goStep(1)">Change Plan</button>
       </div>
     </div>
 
-    <h2 class="section-title">Step 4 of 4 · Student Agreement & Consent</h2>
+    <div class="section-head">
+      <div>
+        <span class="step-chip s4">Step 4 of 4</span>
+        <h2 class="section-title">Student Agreement &amp; Consent</h2>
+      </div>
+    </div>
     <p class="sub">Please read all terms carefully. Tick the agreement boxes to finalize.</p>
 
-    <div class="consent-card"><strong>1. 📹 CLASS RECORDING CONSENT</strong><p>I voluntarily consent to English Spur recording my online and offline classes, including my voice, video, image, participation, classroom activities, presentations, performances and other learning-related interactions.</p></div>
-    <div class="consent-card"><strong>2. 📱 PHOTO, VIDEO & SOCIAL MEDIA PUBLICATION CONSENT</strong><p>I expressly authorise English Spur to use, reproduce, edit, publish, display, distribute and share my photographs, videos, voice recordings, class recordings, testimonials, achievements and learning activities for institutional publicity, branding, marketing, advertising and promotional activities.</p></div>
-    <div class="consent-card"><strong>3. 🚫 ACKNOWLEDGEMENT & NO SEPARATE PERMISSION REQUIREMENT</strong><p>I confirm that I have read and understood Clauses 1 and 2 and have given my consent voluntarily. English Spur may select, edit, compile, reproduce, publish and republish the permitted content for the purposes stated above without obtaining separate approval for each individual photograph, video, recording, post or advertisement.</p></div>
-    <div class="consent-card"><strong>4. 📜 RULES, RESPONSIBILITIES & CONTENT USE</strong><p>I agree to follow English Spur's academic guidelines, class discipline, attendance, communication policies and institutional rules.</p></div>
-    <div class="consent-card"><strong>5. 🔒 PRIVACY, ACKNOWLEDGEMENT & DECLARATION</strong><p>I confirm that the information and materials provided by me are accurate to the best of my knowledge. I understand that the application PDF is generated on my device and that I must send it with the payment screenshot to the official English Spur WhatsApp number for verification.</p></div>
-    
-    <div class="consent-card" style="border-left-color:#c0392b; background:#fff0f0;"><strong>6. 💰 NO REFUND POLICY</strong><p>I understand and agree that under any circumstances, English Spur Institute will <b>NOT</b> refund any money once paid for admission or course fees.</p></div>
+    <div class="consent-card"><strong>1. 📹 CLASS RECORDING CONSENT</strong><p>I voluntarily consent to English Spur Institute recording my online and offline classes, including my voice, video, image, participation, classroom activities, presentations, performances and other learning-related interactions.</p></div>
+    <div class="consent-card c-blue"><strong>2. 📱 PHOTO, VIDEO &amp; SOCIAL MEDIA PUBLICATION CONSENT</strong><p>I expressly authorise English Spur Institute to use, reproduce, edit, publish, display, distribute and share my photographs, videos, voice recordings, class recordings, testimonials, achievements and learning activities for institutional publicity, branding, marketing, advertising and promotional activities.</p></div>
+    <div class="consent-card c-indigo"><strong>3. 🚫 ACKNOWLEDGEMENT &amp; NO SEPARATE PERMISSION REQUIREMENT</strong><p>I confirm that I have read and understood Clauses 1 and 2 and have given my consent voluntarily. English Spur Institute may select, edit, compile, reproduce, publish and republish the permitted content for the purposes stated above without obtaining separate approval for each individual photograph, video, recording, post or advertisement.</p></div>
+    <div class="consent-card c-amber"><strong>4. 📜 RULES, RESPONSIBILITIES &amp; CONTENT USE</strong><p>I agree to follow English Spur Institute's academic guidelines, class discipline, attendance, communication policies and institutional rules.</p></div>
+    <div class="consent-card c-teal"><strong>5. 🔒 PRIVACY, ACKNOWLEDGEMENT &amp; DECLARATION</strong><p>I confirm that the information and materials provided by me are accurate to the best of my knowledge. I understand that the application PDF is generated on my device and that I must send it with the payment screenshot to the official English Spur Institute WhatsApp number for verification.</p></div>
+
+    <div class="consent-card c-rose"><strong>6. 💰 NO REFUND POLICY</strong><p>I understand and agree that under any circumstances, English Spur Institute will <b>NOT</b> refund any money once paid for admission or course fees.</p></div>
 
     <!-- Installment Consent Box (Hidden by default) -->
     <div id="installmentConsentBox" class="consent-installment hidden">
       <label class="checkline" style="margin:0;">
         <input type="checkbox" id="consentInstallment" onchange="toggleConsentButton()">
         <span>
-          <strong style="color:#c0392b;display:block;margin-bottom:4px;">7. INSTALLMENT PAYMENT AGREEMENT (MANDATORY)</strong>
+          <strong style="color:#be123c;display:block;margin-bottom:4px;">7. INSTALLMENT PAYMENT AGREEMENT (MANDATORY)</strong>
           I agree to pay my monthly installment within the <b>6th date of every month</b>. I understand that failure to pay on time will result in a <b>20% penalty</b> on the installment amount. Furthermore, I must inform the Management in writing (via WhatsApp/Email) about any delay, and I can only pay late if my request is explicitly granted. I also understand that no refunds will be provided.
-          <div class="bn" style="margin-top:6px; font-size:12px; color:#721c24;">
+          <div class="bn" style="margin-top:8px;font-size:12.5px;color:#881337;background:rgba(255,255,255,.55);padding:8px 10px;border-radius:9px;">
             আমি সম্মত হচ্ছি যে প্রতি মাসের ৬ তারিখের মধ্যে কিস্তির টাকা পরিশোধ করতে হবে। নির্ধারিত সময়ের মধ্যে টাকা পরিশোধ করতে না পারলে ২০% জরিমানা গুনতে হবে। দেরি হলে ম্যানেজমেন্টকে লিখিতভাবে জানাতে হবে এবং অনুমতি নিতে হবে। কোনো অবস্থাতেই টাকা ফেরত দেওয়া হবে না।
           </div>
         </span>
@@ -505,35 +1477,43 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
 
     <label class="checkline consent-agree" style="margin-top:16px;"><input type="checkbox" id="consentCheckbox" onchange="toggleConsentButton()"><span><strong>I have read and agree to all the terms above. I give my full consent.</strong></span></label>
     <label class="checkline"><input type="checkbox" id="consentAccuracy" required><span>I declare that the information and documents provided in this application are true and correct.</span></label>
-    <label class="checkline"><input type="checkbox" id="consentPayment" required><span>I understand that submitting payment details does not guarantee admission. Admission is confirmed only after English Spur verifies the actual payment received.</span></label>
-    <label class="checkline"><input type="checkbox" id="consentRules" required><span>I agree to follow the course schedule, learning guidelines, communication rules and other instructions issued by English Spur.</span></label>
+    <label class="checkline"><input type="checkbox" id="consentPayment" required><span>I understand that submitting payment details does not guarantee admission. Admission is confirmed only after English Spur Institute verifies the actual payment received.</span></label>
+    <label class="checkline"><input type="checkbox" id="consentRules" required><span>I agree to follow the course schedule, learning guidelines, communication rules and other instructions issued by English Spur Institute.</span></label>
     <div id="guardianConsentArea" class="hidden">
-      <label class="checkline consent-agree"><input type="checkbox" id="guardianConsent" onchange="toggleConsentButton()"><span class="bn"><strong>অভিভাবকের বাধ্যতামূলক সম্মতি (শুধুমাত্র ১৮ বছরের কম বয়সীদের জন্য):</strong> আমি শিক্ষার্থীর পিতা/মাতা/আইনগত অভিভাবক হিসেবে এই আবেদন, নির্বাচিত কোর্স এবং English Spur-এর নিয়মাবলিতে সম্মতি প্রদান করছি।</span></label>
+      <label class="checkline consent-agree"><input type="checkbox" id="guardianConsent" onchange="toggleConsentButton()"><span class="bn"><strong>অভিভাবকের বাধ্যতামূলক সম্মতি (শুধুমাত্র ১৮ বছরের কম বয়সীদের জন্য):</strong> আমি শিক্ষার্থীর পিতা/মাতা/আইনগত অভিভাবক হিসেবে এই আবেদন, নির্বাচিত কোর্স এবং English Spur Institute-এর নিয়মাবলিতে সম্মতি প্রদান করছি।</span></label>
     </div>
-    <label class="checkline"><input type="checkbox" id="consentData" required><span>I understand that I must send the downloaded Application PDF and payment screenshot to the official English Spur WhatsApp number for verification.</span></label>
+    <label class="checkline"><input type="checkbox" id="consentData" required><span>I understand that I must send the downloaded Application PDF and payment screenshot to the official English Spur Institute WhatsApp number for verification.</span></label>
 
     <div class="wizard-nav">
       <button type="button" class="btn light" onclick="goStep(3)">← Back</button>
-      <button type="button" id="agreeConsentBtn" class="btn orange" onclick="finalizeApplication()" disabled>✅ I Agree & Continue</button>
+      <button type="button" id="agreeConsentBtn" class="btn orange" onclick="finalizeApplication()" disabled>✅ I Agree &amp; Continue</button>
     </div>
     <div id="formError" class="notice bad hidden"></div>
   </section>
 
   <section id="afterDownload" class="card hidden">
     <div class="successbox">
-      <div class="successicon">✅</div>
+      <div class="successicon">✓</div>
       <h2>Application PDF Ready!</h2>
-      <p class="sub">Your application has been finalized on this device. Now send the PDF directly to English Spur Admin on WhatsApp for verification.</p>
+      <p class="sub">Your application has been finalized on this device. Now send the PDF directly to English Spur Institute Admin on WhatsApp for verification.</p>
       <p><strong id="applicationId"></strong></p>
     </div>
-    <div class="notice good bn">আপনার Application PDF তৈরি হয়েছে। এখন নিচের সবুজ বাটনে ক্লিক করে সরাসরি English Spur Admin (9875340842)-এর WhatsApp-এ PDF-টি পাঠান।</div>
+    <div class="notice good bn" style="text-align:center">আপনার Application PDF তৈরি হয়েছে। এখন নিচের সবুজ বাটনে ক্লিক করে সরাসরি English Spur Institute Admin (9875340842)-এর WhatsApp-এ PDF-টি পাঠান।</div>
     <div class="btnrow">
-      <button class="btn green" style="background:var(--success)" onclick="sendPdfToAdmin()">📤 Send PDF to Admin on WhatsApp (9875340842)</button>
-      <button class="btn light" onclick="downloadAgain()">Download PDF</button>
+      <button class="btn wa-green" onclick="sendPdfToAdmin()">📤 Send PDF on WhatsApp (9875340842)</button>
+      <button class="btn light" onclick="downloadAgain()">⬇ Download PDF</button>
+      <a class="btn light" href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/?skipSplash=1#home">← Back to Main Site</a>
     </div>
   </section>
 
-  <footer class="footer">© 2026 English Spur Institute · Kanaipur, Bantul, Bagnan, Howrah - 711 312<br>WhatsApp / Call: 9875340842 · Only Call: 8158874131</footer>
+  <footer class="footer">
+    <div class="footer-brand">© 2026 English Spur Institute</div>
+    <div>Kanaipur, Bantul, Bagnan, Howrah - 711 312<br>WhatsApp / Call: 9875340842 · Only Call: 8158874131</div>
+    <div class="footer-links">
+      <a class="footer-pill" href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/?skipSplash=1#home">← Back to English Spur Institute</a>
+      <a class="footer-pill alt" href="https://wa.me/919875340842" target="_blank" rel="noopener">💬 Need Help on WhatsApp</a>
+    </div>
+  </footer>
 </main>
 
 <script>
@@ -554,17 +1534,44 @@ const $=id=>document.getElementById(id);
 const money=n=>'Rs.'+Number(n||0).toFixed(2);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+function showToast(message, type='ok'){
+  const box=$('toastContainer');
+  if(!box) return;
+  const el=document.createElement('div');
+  el.className='toast'+(type==='warn'?' warn':(type==='err'?' err':''));
+  el.textContent=message;
+  box.appendChild(el);
+  setTimeout(()=>{
+    el.style.transition='opacity .25s ease, transform .25s ease';
+    el.style.opacity='0';
+    el.style.transform='translateY(-6px)';
+    setTimeout(()=>el.remove(),260);
+  },3600);
+}
+
 function ageOf(v){if(!v)return null;const b=new Date(v+'T00:00:00');if(isNaN(b))return null;const n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a;}
 
 function getCourseColor(name) {
     let hash = 0;
     const str = name || 'default';
     for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
-    const hue = Math.abs(hash) % 360;
+    const palettes = [
+      {h:160, s:72, l:38},
+      {h:218, s:76, l:46},
+      {h:265, s:66, l:49},
+      {h:32,  s:86, l:44},
+      {h:192, s:82, l:38},
+      {h:340, s:74, l:46}
+    ];
+    const p = palettes[Math.abs(hash) % palettes.length];
     return {
-        bg: `hsl(${hue}, 70%, 96%)`, border: `hsl(${hue}, 60%, 80%)`, text: `hsl(${hue}, 80%, 30%)`,
-        accent: `hsl(${hue}, 70%, 45%)`, light: `hsl(${hue}, 70%, 92%)`,
-        shadow: `hsla(${hue}, 70%, 45%, 0.15)`, bgGradient: `linear-gradient(135deg, hsl(${hue}, 70%, 96%), #fff)`
+        bg: `hsl(${p.h}, 70%, 96%)`,
+        border: `hsl(${p.h}, 55%, 82%)`,
+        text: `hsl(${p.h}, 80%, 26%)`,
+        accent: `hsl(${p.h}, ${p.s}%, ${p.l}%)`,
+        light: `hsl(${p.h}, 72%, 92%)`,
+        shadow: `hsla(${p.h}, ${p.s}%, ${p.l}%, 0.18)`,
+        bgGradient: `linear-gradient(135deg, hsl(${p.h}, 78%, 95%), #ffffff)`
     };
 }
 
@@ -645,7 +1652,6 @@ function makePlan(cat, name, course, plan, idx){
  };
 }
 
-// Helper to bold the text before the colon in features
 function formatFeatureText(text) {
     if (!text) return '';
     const colonIndex = text.indexOf(':');
@@ -661,7 +1667,7 @@ function renderPlanCard(p, selectedNow){
  const adult = activeAudience === 'adult';
  const displayAmount = p.payAtATime.admission + p.payAtATime.course;
  const totalInstAmt = p.payInstallment.admission + p.payInstallment.amounts.reduce((a,b)=>a+b, 0);
- 
+
  let featuresHtml = '';
  if(p.features && p.features.length > 0) {
     featuresHtml = `
@@ -675,10 +1681,10 @@ function renderPlanCard(p, selectedNow){
  }
 
  return `<article class="plan ${selectedNow?'selected':''}" style="
-    --t-accent: ${p.colors.accent}; --t-dark: ${p.colors.text}; --t-light: ${p.colors.light}; 
+    --t-accent: ${p.colors.accent}; --t-dark: ${p.colors.text}; --t-light: ${p.colors.light};
     --t-soft: ${p.colors.bg}; --t-border: ${p.colors.border}; --t-shadow: ${p.colors.shadow}; --t-bg: ${p.colors.bgGradient};
  ">
-  ${p.isNew?`<div class="plan-badge" style="background:#f59e0b;color:#fff;">NEW</div>`:''}
+  ${p.isNew?`<div class="plan-badge">NEW</div>`:''}
   <div class="plan-head">
    <div class="plan-kicker">${adult?'ADULT':'KIDS'} · ${p.label.toUpperCase()}</div>
    <h3>${esc(p.name)}</h3>
@@ -720,8 +1726,8 @@ function renderPlanCard(p, selectedNow){
     ${featuresHtml}
    </div>
 
-   <button class="plan-select" onclick="choosePlan('${encodeURIComponent(p.id)}')">
-    ${selectedNow?'✓ Selected':'Select this plan'}
+   <button type="button" class="plan-select" onclick="choosePlan('${encodeURIComponent(p.id)}')">
+    ${selectedNow?'✓ Plan Selected':'Select This Plan →'}
    </button>
   </div>
  </article>`;
@@ -732,11 +1738,11 @@ function renderPlans(){
  const adult = activeAudience === 'adult';
 
  $('categoryIntro').innerHTML = adult
-  ? '<strong>Adult Courses</strong><br>For learners aged 18 and above. Choose a Group or One-to-One programme.'
-  : '<strong>Kids Courses</strong><br>For learners below 18. A parent or legal guardian must complete the application and provide consent.';
+  ? '<strong>Adult Courses (18+)</strong><br>For learners aged 18 and above. Choose a Group or One-to-One programme.'
+  : '<strong>Kids Courses (Below 18)</strong><br>For learners below 18. A parent or legal guardian must complete the application and provide consent.';
 
  if (!all.length) {
-  $('plans').innerHTML = `<div class="notice warn">No ${adult?'Adult':'Kids'} plan is currently available in this class type. Please contact English Spur.</div>`;
+  $('plans').innerHTML = `<div class="notice warn">No ${adult?'Adult':'Kids'} plan is currently available in this class type. Please contact English Spur Institute.</div>`;
   return;
  }
 
@@ -754,7 +1760,7 @@ function renderPlans(){
      <h3 class="plan-section-title">${adult ? 'Adult Programmes' : 'Kids Programmes'}</h3>
      <p class="plan-section-sub">Available courses and batches</p>
     </div>
-    <span class="plan-section-count">${all.length} plans</span>
+    <span class="plan-section-count">${all.length} plan${all.length===1?'':'s'}</span>
    </div>
    <div class="plan-section-grid">
     ${all.map(p => renderPlanCard(p, selected?.id === p.id)).join('')}
@@ -778,12 +1784,13 @@ function choosePlan(encoded){
  couponState={valid:false,discount:0,record:null,message:''};
  $('couponCode').value='';
  $('couponMessage').textContent='No coupon applied.';
- 
+
  selectedPaymentMode = 'at_a_time';
- selectedInstIds = [0]; // Default to 1st installment
- 
+ selectedInstIds = [0];
+
  renderPlans();
- renderPaymentOptions(); 
+ renderPaymentOptions();
+ if(selected) showToast('Selected: '+selected.name+' ('+selected.months+' Months)');
 }
 
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
@@ -828,26 +1835,26 @@ function updatePlanSummaryBanners(activeStep) {
 
 function goStep(next){
  next=Math.max(1,Math.min(4,Number(next)||1));
- if(next===2&&!selected){alert('Please select a course / plan before continuing.');return;}
+ if(next===2&&!selected){showToast('Please select a course / plan before continuing.','warn');return;}
  if(next===3){
   const form=$('applicationForm');
   if(!form.reportValidity())return;
   const age=ageOf($('dob').value);
-  if(age===null||age<0){alert('Please enter a valid date of birth.');return;}
-  if((activeAudience==='kids'&&age>=18)||(activeAudience==='adult'&&age<18)){alert('Please select the correct course category based on the student age.');return;}
-  if(age<18&&(!$('guardianName').value.trim()||!/^([6-9][0-9]{9})$/.test($('guardianMobile').value.trim())||!$('guardianRelation').value)){$('guardianArea').classList.remove('hidden');alert('Please complete the required guardian details.');return;}
-  if(!/^[0-9]{12}$/.test($('aadhaarNumber').value.trim())){alert('Enter a valid 12-digit Aadhaar number.');return;}
+  if(age===null||age<0){showToast('Please enter a valid date of birth.','warn');return;}
+  if((activeAudience==='kids'&&age>=18)||(activeAudience==='adult'&&age<18)){showToast('Please select the correct course category based on the student age.','warn');return;}
+  if(age<18&&(!$('guardianName').value.trim()||!/^([6-9][0-9]{9})$/.test($('guardianMobile').value.trim())||!$('guardianRelation').value)){$('guardianArea').classList.remove('hidden');showToast('Please complete the required guardian details.','warn');return;}
+  if(!/^[0-9]{12}$/.test($('aadhaarNumber').value.trim())){showToast('Enter a valid 12-digit Aadhaar number.','warn');return;}
  }
  if(next===4){
   for(const id of ['paymentMethod','transactionId','paymentDate','amountPaid','paymentShot']){
    const el=$(id);if(!el.checkValidity()){el.reportValidity();return;}
   }
-  if(!selected){alert('Please select a course / plan first.');goStep(1);return;}
+  if(!selected){showToast('Please select a course / plan first.','warn');goStep(1);return;}
  }
  document.querySelectorAll('.wizard-panel').forEach(el=>el.classList.toggle('hidden',Number(el.dataset.step)!==next));
  document.querySelectorAll('.wizard-item').forEach(el=>{const n=Number(el.dataset.progress);el.classList.toggle('active',n===next);el.classList.toggle('done',n<next);});
  updatePlanSummaryBanners(next);
- window.scrollTo({top:document.querySelector('.wizard-progress').getBoundingClientRect().top+window.scrollY-16,behavior:'smooth'});
+ window.scrollTo({top:document.querySelector('.wizard-progress').getBoundingClientRect().top+window.scrollY-68,behavior:'smooth'});
 }
 
 /* ============ PAYMENT UI LOGIC ============ */
@@ -855,31 +1862,27 @@ function goStep(next){
 function renderPaymentOptions() {
     if(!selected) return;
     const container = $('paymentOptionsContainer');
-    
-    // At a Time Details
+
     const atTotal = selected.payAtATime.admission + selected.payAtATime.course;
-    
-    // Installments Details
     const instArray = selected.payInstallment.amounts || [];
-    const instTotal = selected.payInstallment.admission + instArray.reduce((a,b)=>a+b, 0);
 
     let html = `
         <div class="pay-card ${selectedPaymentMode==='at_a_time'?'active':''}" onclick="setPaymentMode('at_a_time')">
             <div class="pay-card-header">
-                <input type="radio" name="payMode" ${selectedPaymentMode==='at_a_time'?'checked':''} style="accent-color:var(--primary);">
-                At a Time (Full)
+                <input type="radio" name="payMode" ${selectedPaymentMode==='at_a_time'?'checked':''}>
+                At a Time (Full Payment)
             </div>
             <div class="pay-card-body">
                 <div class="pay-row"><span>Admission Fee</span><span>${money(selected.payAtATime.admission)}</span></div>
                 <div class="pay-row"><span>Course Fee</span><span>${money(selected.payAtATime.course)}</span></div>
                 <div class="pay-row total"><span>Total Payable</span><span>${money(atTotal)}</span></div>
-                <div style="text-align:center;margin-top:10px;font-size:11px;font-weight:800;color:var(--primary);">${selectedPaymentMode==='at_a_time'?'✓ Selected':'Click to Choose'}</div>
+                <div style="text-align:center;margin-top:10px;font-size:11.5px;font-weight:800;color:var(--primary);">${selectedPaymentMode==='at_a_time'?'✓ Selected':'Click to Choose'}</div>
             </div>
         </div>
 
         <div class="pay-card ${selectedPaymentMode==='installments'?'active':''}" onclick="setPaymentMode('installments')" style="${instArray.length===0?'display:none;':''}">
             <div class="pay-card-header">
-                <input type="radio" name="payMode" ${selectedPaymentMode==='installments'?'checked':''} style="accent-color:var(--primary);">
+                <input type="radio" name="payMode" ${selectedPaymentMode==='installments'?'checked':''}>
                 Pay in Installments
             </div>
             <div class="pay-card-body">
@@ -889,7 +1892,7 @@ function renderPaymentOptions() {
 
     instArray.forEach((amt, i) => {
         const isChecked = selectedInstIds.includes(i);
-        const isDisabled = (i === 0); // 1st installment forced
+        const isDisabled = (i === 0);
         html += `
             <label class="inst-check-item ${isChecked?'active':''}" onclick="event.stopPropagation(); ${isDisabled ? '' : `toggleInst(${i})`}">
                 <div style="display:flex;align-items:center;gap:8px;">
@@ -915,48 +1918,44 @@ function renderPaymentOptions() {
 function setPaymentMode(mode) {
     if(mode==='installments' && (!selected.payInstallment.amounts || selected.payInstallment.amounts.length===0)) return;
     selectedPaymentMode = mode;
-    
+
     if(mode === 'installments' && selectedInstIds.length === 0) {
-        selectedInstIds = [0]; 
+        selectedInstIds = [0];
     }
 
     renderPaymentOptions();
     $('installmentConsentBox').classList.toggle('hidden', mode !== 'installments');
     if(mode !== 'installments') $('consentInstallment').checked = false;
-    
+
     toggleConsentButton();
 }
 
 function toggleInst(index) {
     if(selectedPaymentMode !== 'installments') return;
-    if(index === 0) return; // 1st installment cannot be unchecked
+    if(index === 0) return;
 
     if(selectedInstIds.includes(index)) {
-        // Unchecking: remove this and all subsequent
         selectedInstIds = selectedInstIds.filter(i => i < index);
     } else {
-        // Checking: ensure all previous are checked
         for(let i = 0; i <= index; i++) {
             if(!selectedInstIds.includes(i)) selectedInstIds.push(i);
         }
         selectedInstIds.sort((a,b)=>a-b);
     }
-    
+
     renderPaymentOptions();
 }
 
 function updatePaymentBreakdown() {
     if(!selected) return;
-    
+
     let amountToPayNow = 0;
-    let totalCourseValue = 0;
     let html = '';
 
     if (selectedPaymentMode === 'at_a_time') {
         amountToPayNow = selected.payAtATime.admission + selected.payAtATime.course;
-        totalCourseValue = amountToPayNow;
         html = `
-            <div class="sumrow"><span>Selected plan</span><strong>${selected.name} (${selected.months} Months)</strong></div>
+            <div class="sumrow"><span>Selected plan</span><strong>${esc(selected.name)} (${selected.months} Months)</strong></div>
             <div class="sumrow"><span>Payment Mode</span><strong>At a Time</strong></div>
             <div class="sumrow"><span>Admission Fee</span><strong>${money(selected.payAtATime.admission)}</strong></div>
             <div class="sumrow"><span>Course Fee</span><strong>${money(selected.payAtATime.course)}</strong></div>
@@ -969,24 +1968,23 @@ function updatePaymentBreakdown() {
         selectedInstIds.forEach(i => {
             if(instArray[i]) checkedSum += instArray[i];
         });
-        
+
         const totalInstSum = instArray.reduce((a,b)=>a+b, 0);
         const dueAmount = totalInstSum - checkedSum;
         amountToPayNow = selected.payInstallment.admission + checkedSum;
-        totalCourseValue = selected.payInstallment.admission + totalInstSum;
 
         html = `
-            <div class="sumrow"><span>Selected plan</span><strong>${selected.name} (${selected.months} Months)</strong></div>
+            <div class="sumrow"><span>Selected plan</span><strong>${esc(selected.name)} (${selected.months} Months)</strong></div>
             <div class="sumrow"><span>Payment Mode</span><strong>Installments</strong></div>
             <div class="sumrow"><span>Admission Fee (Paid Now)</span><strong>${money(selected.payInstallment.admission)}</strong></div>
             <div class="sumrow"><span>Selected Installments (${selectedInstIds.length})</span><strong>${money(checkedSum)}</strong></div>
             <div class="sumrow"><span>Coupon discount</span><strong id="sumDiscount">−Rs.0.00</strong></div>
             <div class="sumrow total"><span>Pay Now</span><span id="sumTotal">${money(amountToPayNow)}</span></div>
         `;
-        
+
         const instTotalDisp = $('instTotalDisplay');
         if(instTotalDisp) instTotalDisp.textContent = money(amountToPayNow);
-        
+
         const instDueDisp = $('instDueDisplay');
         if(instDueDisp && dueAmount > 0) {
             instDueDisp.textContent = `Remaining Due: ${money(dueAmount)} (To be paid later)`;
@@ -994,19 +1992,18 @@ function updatePaymentBreakdown() {
             instDueDisp.textContent = '';
         }
     }
-    
+
     $('paymentBreakdownBox').innerHTML = html;
-    
-    // Attach coupon discount logic
+
     const disc = couponState.valid ? couponState.discount : 0;
     const finalPayable = Math.max(0, amountToPayNow - disc);
-    
+
     const discEl = $('sumDiscount');
     if(discEl) discEl.textContent = '−' + money(disc);
-    
+
     const totalEl = $('sumTotal');
     if(totalEl) totalEl.textContent = money(finalPayable);
-    
+
     $('paymentPayableAmount').textContent = money(finalPayable);
 }
 
@@ -1029,7 +2026,7 @@ async function validateCoupon(){
   let dupRecord=null;
   if(studentName){
    $('couponMessage').textContent='Checking coupon eligibility…';
-   $('couponMessage').style.color='#64776f';
+   $('couponMessage').style.color='#526860';
    dupRecord=await checkCouponUsedByStudent(studentName,c.code);
   }
   if(dupRecord){
@@ -1045,14 +2042,14 @@ async function validateCoupon(){
        selectedInstIds.forEach(i => { if(instArray[i]) checkedSum += instArray[i]; });
        base = selected.payInstallment.admission + checkedSum;
    }
-   
+
    let d=c.type==='percent'?base*Number(c.value||0)/100:Number(c.value||0);
    d=Math.min(base,Math.max(0,d));
    couponState={valid:true,discount:d,record:c,message:'✓ Coupon applied successfully.'};
   }
  }
  $('couponMessage').textContent=couponState.message;
- $('couponMessage').style.color=couponState.valid?'#0a7b5c':'#c0392b';
+ $('couponMessage').style.color=couponState.valid?'#059669':'#be123c';
  updatePaymentBreakdown();
 }
 $('couponCode').addEventListener('input',()=>{clearTimeout(window.couponTimer);window.couponTimer=setTimeout(()=>{validateCoupon().catch(e=>console.warn(e));},400);});
@@ -1060,13 +2057,13 @@ $('studentName').addEventListener('change',()=>{if($('couponCode').value.trim())
 
 function copyPortalUpi(){
  const upi='sovankapri-1@okhdfcbank';
- if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(upi).then(()=>alert('UPI ID copied: '+upi)).catch(()=>fallbackCopyPortalUpi(upi));}
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(upi).then(()=>showToast('UPI ID copied: '+upi)).catch(()=>fallbackCopyPortalUpi(upi));}
  else fallbackCopyPortalUpi(upi);
 }
 function fallbackCopyPortalUpi(upi){
  const t=document.createElement('textarea');t.value=upi;t.style.position='fixed';t.style.opacity='0';
  document.body.appendChild(t);t.select();
- try{document.execCommand('copy');alert('UPI ID copied: '+upi);}catch(e){alert('Please copy manually: '+upi);}
+ try{document.execCommand('copy');showToast('UPI ID copied: '+upi);}catch(e){showToast('Please copy manually: '+upi,'warn');}
  t.remove();
 }
 
@@ -1084,7 +2081,7 @@ function loadFirebase(){
    renderPlans();
   },err=>{
    $('loadState').className='notice bad';
-   $('loadState').textContent='Unable to load plans. Please contact English Spur. '+err.message;
+   $('loadState').textContent='Unable to load plans. Please contact English Spur Institute. '+err.message;
   });
   db.collection('coupons').onSnapshot(s=>{
    coupons=[];
@@ -1120,7 +2117,7 @@ async function makePdf(data){
  let y=18;
 
  const addPageIfNeeded=(needed=8)=>{if(y+needed>BOTTOM){doc.addPage();y=18;return true;}return false;};
- const heading=(title)=>{addPageIfNeeded(16);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(10,123,92);doc.text(title,LEFT,y);y+=8;};
+ const heading=(title)=>{addPageIfNeeded(16);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(6,78,59);doc.text(title,LEFT,y);y+=8;};
  const paragraph=(text,{fontSize=9,lineGap=4.8,indent=0,bold=false,bullet=''}={})=>{
   doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(fontSize);doc.setTextColor(35,43,58);
   const prefix=bullet?bullet+' ':'';
@@ -1145,9 +2142,9 @@ async function makePdf(data){
   y+=count*4.7+2;
  };
 
- doc.setFillColor(10,123,92);doc.rect(0,0,PAGE_W,34,'F');
- doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('ENGLISH SPUR',LEFT,15);
- doc.setFontSize(9);doc.text('ENGLISH SPUR INSTITUTE',LEFT,23);doc.text('ADMISSION APPLICATION',LEFT,29);
+ doc.setFillColor(6,78,59);doc.rect(0,0,PAGE_W,34,'F');
+ doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('ENGLISH SPUR INSTITUTE',LEFT,15);
+ doc.setFontSize(9);doc.text('ESTD. 2020 · OFFICIAL ADMISSION APPLICATION',LEFT,23);doc.text('https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/',LEFT,29);
  doc.setTextColor(30,40,60);doc.setFontSize(9);doc.text('Application ID: '+data.id,LEFT,43);doc.text('Generated: '+data.generated,LEFT,49);y=61;
 
  if(data.photo) {
@@ -1167,11 +2164,11 @@ async function makePdf(data){
  }
 
  heading('APPLICANT & COURSE DETAILS');
- 
+
  let admFee = data.paymentMode === 'at_a_time' ? data.plan.payAtATime.admission : data.plan.payInstallment.admission;
  let crsFee = data.paymentMode === 'at_a_time' ? data.plan.payAtATime.course : 0;
  let instDetails = '';
- 
+
  if (data.paymentMode === 'installments') {
      instDetails = data.paidInstallments.map(i => `${i.label}: ${money(i.amount)}`).join('\n');
      crsFee = data.totalInstallmentSum;
@@ -1196,13 +2193,12 @@ async function makePdf(data){
   field('Relationship',data.guardianRelation);
  }
 
- // Installment Due Schedule Section
  if (data.paymentMode === 'installments' && data.dueInstallments.length > 0) {
      heading('INSTALLMENT DUE SCHEDULE (IMPORTANT)');
      paragraph('The following installments are DUE. You must pay them within the mentioned dates.', {fontSize:10, bold:true, lineGap:5});
-     
+
      data.dueInstallments.forEach(d => {
-         doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(192, 57, 43); // Red
+         doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(192, 57, 43);
          doc.text(`${d.label}: ${money(d.amount)}`, LEFT, y);
          doc.setFont('helvetica','normal'); doc.setTextColor(50,50,50);
          doc.text(`Due Date: ${d.dueDate}`, LEFT + 80, y);
@@ -1211,22 +2207,21 @@ async function makePdf(data){
      y += 5;
  }
 
- // Images Page (Aadhaar and Payment screenshot)
  if(data.aadhaarPhoto) addImagePage(doc, data.aadhaarPhoto, 'AADHAAR CARD PHOTOCOPY');
  if(data.paymentImage) addImagePage(doc, data.paymentImage, 'PAYMENT SCREENSHOT');
 
  doc.addPage();y=20;
- doc.setFillColor(10,123,92);doc.rect(0,0,PAGE_W,27,'F');
+ doc.setFillColor(6,78,59);doc.rect(0,0,PAGE_W,27,'F');
  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('DECLARATIONS & CONSENT',LEFT,17);
  y=39;
  paragraph('Application ID: '+data.id+'    |    Applicant: '+data.name,{fontSize:9,bold:true,lineGap:5});
  paragraph('The applicant confirms the following terms were read and accepted electronically before finalizing.',{fontSize:9,lineGap:4.8});
 
  const clauses=[
-  ['1. CLASS RECORDING CONSENT','I voluntarily consent to English Spur recording my online and offline classes, including my voice, video, image, participation, classroom activities, presentations, performances and other learning-related interactions.','১. ক্লাস রেকর্ডিংয়ের সম্মতি: আমি স্বেচ্ছায় English Spur-কে আমার ক্লাসের অডিও, ভিডিও, ছবি, কণ্ঠস্বর, অংশগ্রহণ এবং শিক্ষাসংক্রান্ত কার্যক্রম রেকর্ড করার অনুমতি দিচ্ছি।'],
-  ['2. PHOTO, VIDEO & SOCIAL MEDIA PUBLICATION CONSENT','I expressly authorise English Spur to use, reproduce, edit, publish, display, distribute and share my photographs, videos, voice recordings, class recordings, testimonials, achievements and learning activities for institutional publicity, branding, marketing, advertising and promotional activities.','২. ছবি, ভিডিও ও সোশ্যাল মিডিয়ায় প্রকাশের সম্মতি: আমি English Spur-কে আমার ছবি, ভিডিও, ক্লাস রেকর্ডিং, মতামত, সাফল্য এবং শিক্ষামূলক কার্যকলাপ প্রতিষ্ঠানের প্রচার, ব্র্যান্ডিং, বিপণন ও বিজ্ঞাপন কাজে ব্যবহার করার অনুমতি দিচ্ছি।'],
-  ['3. ACKNOWLEDGEMENT & NO SEPARATE PERMISSION REQUIREMENT','I confirm that I have read Clauses 1 and 2 and have given consent voluntarily. English Spur may select, edit, compile, reproduce, publish and republish permitted content without separate approval for each individual item.','৩. সম্মতির স্বীকৃতি: আমি নিশ্চিত করছি যে ১ ও ২ নম্বর ধারা পড়েছি এবং স্বেচ্ছায় সম্মতি দিয়েছি। এই সম্মতির সীমার মধ্যে English Spur আলাদা অনুমতি না নিয়েই কনটেন্ট প্রকাশ করতে পারবে।'],
-  ['4. RULES & CONTENT USE','I agree to follow English Spur academic guidelines, class discipline, attendance, communication policies and institutional rules. I will not misuse or commercially exploit English Spur recordings, materials, logo or other content without prior written permission.','৪. নিয়মাবলি ও কনটেন্ট ব্যবহার: আমি English Spur-এর নির্দেশিকা, ক্লাসের শৃঙ্খলা ও নিয়মাবলি মেনে চলতে সম্মত। পূর্বানুমতি ছাড়া কোনো কনটেন্ট বাণিজ্যিক কাজে ব্যবহার করব না।'],
+  ['1. CLASS RECORDING CONSENT','I voluntarily consent to English Spur Institute recording my online and offline classes, including my voice, video, image, participation, classroom activities, presentations, performances and other learning-related interactions.','১. ক্লাস রেকর্ডিংয়ের সম্মতি: আমি স্বেচ্ছায় English Spur Institute-কে আমার ক্লাসের অডিও, ভিডিও, ছবি, কণ্ঠস্বর, অংশগ্রহণ এবং শিক্ষাসংক্রান্ত কার্যক্রম রেকর্ড করার অনুমতি দিচ্ছি।'],
+  ['2. PHOTO, VIDEO & SOCIAL MEDIA PUBLICATION CONSENT','I expressly authorise English Spur Institute to use, reproduce, edit, publish, display, distribute and share my photographs, videos, voice recordings, class recordings, testimonials, achievements and learning activities for institutional publicity, branding, marketing, advertising and promotional activities.','২. ছবি, ভিডিও ও সোশ্যাল মিডিয়ায় প্রকাশের সম্মতি: আমি English Spur Institute-কে আমার ছবি, ভিডিও, ক্লাস রেকর্ডিং, মতামত, সাফল্য এবং শিক্ষামূলক কার্যকলাপ প্রতিষ্ঠানের প্রচার, ব্র্যান্ডিং, বিপণন ও বিজ্ঞাপন কাজে ব্যবহার করার অনুমতি দিচ্ছি।'],
+  ['3. ACKNOWLEDGEMENT & NO SEPARATE PERMISSION REQUIREMENT','I confirm that I have read Clauses 1 and 2 and have given consent voluntarily. English Spur Institute may select, edit, compile, reproduce, publish and republish permitted content without separate approval for each individual item.','৩. সম্মতির স্বীকৃতি: আমি নিশ্চিত করছি যে ১ ও ২ নম্বর ধারা পড়েছি এবং স্বেচ্ছায় সম্মতি দিয়েছি। এই সম্মতির সীমার মধ্যে English Spur Institute আলাদা অনুমতি না নিয়েই কনটেন্ট প্রকাশ করতে পারবে।'],
+  ['4. RULES & CONTENT USE','I agree to follow English Spur Institute academic guidelines, class discipline, attendance, communication policies and institutional rules. I will not misuse or commercially exploit English Spur Institute recordings, materials, logo or other content without prior written permission.','৪. নিয়মাবলি ও কনটেন্ট ব্যবহার: আমি English Spur Institute-এর নির্দেশিকা, ক্লাসের শৃঙ্খলা ও নিয়মাবলি মেনে চলতে সম্মত। পূর্বানুমতি ছাড়া কোনো কনটেন্ট বাণিজ্যিক কাজে ব্যবহার করব না।'],
   ['5. PRIVACY & DECLARATION','I confirm the information provided is accurate. I understand the application PDF is generated on my device and must be sent with payment screenshot to the official WhatsApp number for verification.','৫. গোপনীয়তা ও ঘোষণা: আমার দেওয়া তথ্য সঠিক। PDF আমার ডিভাইসে তৈরি হবে এবং যাচাইয়ের জন্য WhatsApp-এ পাঠাতে হবে।'],
   ['6. NO REFUND POLICY','I understand and agree that under any circumstances, English Spur Institute will NOT refund any money once paid.','৬. রিফান্ড পলিসি: আমি বুঝেছি এবং সম্মত যে কোনো অবস্থাতেই English Spur Institute টাকা ফেরত দেবে না।']
  ];
@@ -1237,19 +2232,19 @@ async function makePdf(data){
 
  clauses.forEach(([title,body,bn])=>{
   addPageIfNeeded(18);
-  doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(10,123,92);doc.text(title,LEFT,y);y+=6;
+  doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(6,78,59);doc.text(title,LEFT,y);y+=6;
   paragraph(body,{fontSize:9,lineGap:4.8,indent:1});
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   const pxPerMm=11.2,canvasW=Math.round(CONTENT_W*pxPerMm),pad=18,linePx=23;
   canvas.width=canvasW;
-  ctx.font='16px "Noto Sans Bengali", sans-serif';
+  ctx.font='16px "Hind Siliguri", sans-serif';
   const words=String(bn).split(/\s+/),lines=[];let line='';
   for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>canvasW-pad*2&&line){lines.push(line);line=word;}else line=test;}
   if(line)lines.push(line);
   const canvasH=pad*2+lines.length*linePx;
   canvas.height=canvasH;
-  ctx.fillStyle='#f0faf5';ctx.fillRect(0,0,canvasW,canvasH);
-  ctx.fillStyle='#174b3a';ctx.font='16px "Noto Sans Bengali", sans-serif';ctx.textBaseline='top';
+  ctx.fillStyle='#ecfdf5';ctx.fillRect(0,0,canvasW,canvasH);
+  ctx.fillStyle='#064e3b';ctx.font='16px "Hind Siliguri", sans-serif';ctx.textBaseline='top';
   lines.forEach((ln,i)=>ctx.fillText(ln,pad,pad+i*linePx));
   const imgH=canvasH/pxPerMm;
   addPageIfNeeded(imgH+5);
@@ -1269,11 +2264,11 @@ async function makePdf(data){
  for(let i=1;i<=pageCount;i++){
   doc.setPage(i);
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(110,118,132);
-  doc.text('English Spur | Application '+data.id,LEFT,289);
+  doc.text('English Spur Institute | Application '+data.id,LEFT,289);
   doc.text('Page '+i+' of '+pageCount,PAGE_W-RIGHT,289,{align:'right'});
  }
 
- doc.setProperties({title:'English Spur Admission '+data.id});
+ doc.setProperties({title:'English Spur Institute Admission '+data.id});
  return doc.output('blob');
 }
 
@@ -1288,7 +2283,7 @@ function toggleConsentButton(){
  const age=ageOf($('dob')?.value);
  const guardianRequired=age!==null&&age<18;
  const guardianAccepted=!guardianRequired||$('guardianConsent')?.checked===true;
- 
+
  const needsInstConsent = selectedPaymentMode === 'installments';
  const instAccepted = !needsInstConsent || $('consentInstallment')?.checked === true;
 
@@ -1304,7 +2299,7 @@ async function finalizeApplication(){
  if(!selected){err.textContent='Please select a course / plan first.';err.classList.remove('hidden');return;}
  const age=ageOf($('dob').value);
  if(age===null||age<0){err.textContent='Please enter a valid date of birth.';err.classList.remove('hidden');return;}
- 
+
  if(age<18){
   $('guardianConsent').required=true;
   if(!$('guardianName').value.trim()||!$('guardianMobile').value.match(/^[6-9][0-9]{9}$/)||!$('guardianRelation').value){
@@ -1323,7 +2318,7 @@ async function finalizeApplication(){
  }
 
  if(!$('consentCheckbox').checked){err.textContent='Please read and agree to all consent terms.';err.classList.remove('hidden');return;}
- 
+
  if(selectedPaymentMode === 'installments' && !$('consentInstallment').checked){
    err.textContent='You must agree to the Installment Payment Agreement (6th date, 20% penalty) to proceed.';
    err.classList.remove('hidden');
@@ -1334,7 +2329,7 @@ async function finalizeApplication(){
  if(!$('consentAccuracy').checked||!$('consentPayment').checked||!$('consentRules').checked||!$('consentData').checked){err.textContent='Please accept all required application declarations.';err.classList.remove('hidden');return;}
  if(!/^[6-9][0-9]{9}$/.test($('mobile').value.trim())){err.textContent='Enter a valid 10-digit mobile number.';err.classList.remove('hidden');return;}
  if(!/^[0-9]{12}$/.test($('aadhaarNumber').value.trim())){err.textContent='Enter a valid 12-digit Aadhaar number.';err.classList.remove('hidden');return;}
- 
+
  let baseToPay = 0;
  let paidInstallments = [];
  let dueInstallments = [];
@@ -1348,7 +2343,7 @@ async function finalizeApplication(){
  } else {
      const instArray = selected.payInstallment.amounts || [];
      let checkedSum = 0;
-     
+
      instArray.forEach((amt, i) => {
          totalInstSum += amt;
          if (selectedInstIds.includes(i)) {
@@ -1358,7 +2353,7 @@ async function finalizeApplication(){
              let daysToAdd = 15 * (dueInstallments.length + 1);
              let dueDate = new Date(nextDueDateBase);
              dueDate.setDate(dueDate.getDate() + daysToAdd);
-             
+
              let dateStr = dueDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
              dueInstallments.push({ label: `Installment ${i+1}`, amount: amt, dueDate: dateStr });
          }
@@ -1367,7 +2362,7 @@ async function finalizeApplication(){
  }
 
  const totalDiscounted = Math.max(0, baseToPay - (couponState.valid?couponState.discount:0));
- 
+
  const paid=Number($('amountPaid').value);
  if(!paid||paid<=0){err.textContent='Enter the amount actually paid.';err.classList.remove('hidden');return;}
  if(paid+0.01<totalDiscounted){err.textContent='The amount paid is less than the required initial payment.';err.classList.remove('hidden');return;}
@@ -1395,9 +2390,9 @@ async function finalizeApplication(){
       readFile($('paymentShot').files[0]),
       readFile($('aadhaarPhoto').files[0])
   ]);
-  
+
   const id='ES-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
-  
+
   const data={
    id,generated:new Date().toLocaleString('en-IN'),
    name:studentNameUpper,mobile:$('mobile').value.trim(),dob:$('dob').value,age,
@@ -1418,10 +2413,10 @@ async function finalizeApplication(){
    guardianRelation:$('guardianRelation').value,
    paymentMode: selectedPaymentMode
   };
-  
+
   const blob=await makePdf(data);
   finalPdfBlob=blob;
-  finalPdfName='EnglishSpur_Application_'+id+'.pdf';
+  finalPdfName='EnglishSpurInstitute_Application_'+id+'.pdf';
   finalAppId=id;
   try{finalPdfFile=new File([blob],finalPdfName,{type:'application/pdf'});}catch(e){finalPdfFile=null;}
 
@@ -1434,6 +2429,7 @@ async function finalizeApplication(){
   document.querySelectorAll('.wizard-panel').forEach(x=>x.classList.add('hidden'));
   document.querySelector('.wizard-progress')?.classList.add('hidden');
   $('afterDownload').scrollIntoView({behavior:'smooth'});
+  showToast('Application PDF is ready! Send it on WhatsApp now.');
   if(btn){btn.textContent='PDF Ready';btn.disabled=true;}
   form.querySelectorAll('input,textarea,select').forEach(x=>x.disabled=true);
   document.querySelectorAll('#couponCode,#paymentMethod,#transactionId,#paymentDate,#amountPaid,#paymentShot,#consentAccuracy,#consentPayment,#consentRules,#consentData,#consentCheckbox,#guardianConsent,#consentInstallment').forEach(x=>x.disabled=true);
@@ -1445,16 +2441,16 @@ async function finalizeApplication(){
 }
 
 async function sendPdfToAdmin(){
- if(!finalPdfBlob){alert('Your application PDF is not ready yet.');return;}
+ if(!finalPdfBlob){showToast('Your application PDF is not ready yet.','warn');return;}
  if(!finalPdfFile){try{finalPdfFile=new File([finalPdfBlob],finalPdfName,{type:'application/pdf'});}catch(e){finalPdfFile=null;}}
- const msg='Hello English Spur, I have completed my admission application. Application ID: '+finalAppId+'. I am sending my Application PDF and Payment Screenshot for verification.';
+ const msg='Hello English Spur Institute, I have completed my admission application. Application ID: '+finalAppId+'. I am sending my Application PDF and Payment Screenshot for verification.';
  if(finalPdfFile&&navigator.canShare&&navigator.canShare({files:[finalPdfFile]})){
-  try{await navigator.share({files:[finalPdfFile],title:'English Spur Admission Application',text:msg});return;}
+  try{await navigator.share({files:[finalPdfFile],title:'English Spur Institute Admission Application',text:msg});return;}
   catch(e){if(e&&e.name==='AbortError')return;}
  }
  downloadBlob(finalPdfBlob,finalPdfName);
- window.open('https://wa.me/9875340842?text='+encodeURIComponent(msg),'_blank','noopener');
- alert('Your Application PDF has been downloaded.\n\nWhatsApp chat with English Spur (9875340842) is opening. Please attach the downloaded PDF in that chat and send it, then send your payment screenshot separately.');
+ window.open('https://wa.me/919875340842?text='+encodeURIComponent(msg),'_blank','noopener');
+ showToast('PDF downloaded! Attach it in the opening WhatsApp chat with 9875340842.');
 }
 
 function downloadAgain(){if(finalPdfBlob)downloadBlob(finalPdfBlob,finalPdfName);}
