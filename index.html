@@ -1199,11 +1199,76 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
   input,select,textarea{font-size:16px}
   .coupon-row{flex-direction:column}
 }
+
+/* ================= SECRET TEST MODE ================= */
+.wizard-item.test-clickable{cursor:pointer}
+.wizard-item.test-clickable:hover{transform:translateY(-2px);border-color:#059669}
+.test-modal-backdrop{
+  position:fixed;inset:0;z-index:10000;
+  background:rgba(2,44,34,.68);
+  backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;padding:18px;
+}
+.test-modal{
+  width:100%;max-width:360px;background:#fff;border-radius:20px;
+  border:2px solid #6ee7b7;padding:24px;box-shadow:0 24px 60px rgba(2,44,34,.38);
+  text-align:center;
+}
+.test-modal h3{font-family:"Anek Bangla","Inter",sans-serif;font-size:20px;color:#022c22;margin-bottom:6px}
+.test-modal p{font-size:12.5px;color:#526860;margin-bottom:16px}
+.test-modal-actions{display:flex;gap:10px;margin-top:14px}
+.test-modal-actions .btn{flex:1;padding:11px 14px;font-size:13px}
+.test-jump-bar{
+  position:fixed;bottom:16px;left:16px;z-index:9990;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  background:rgba(2,44,34,.94);color:#ecfdf5;
+  border:1.5px solid #4ade80;border-radius:999px;
+  padding:7px 10px;box-shadow:0 12px 32px rgba(2,44,34,.35);
+  backdrop-filter:blur(10px);
+  max-width:calc(100vw - 32px);
+}
+.test-jump-badge{
+  font-size:10px;font-weight:900;letter-spacing:.6px;
+  color:#fef08a;padding:0 6px;white-space:nowrap;
+}
+.test-jump-btn{
+  border:none;border-radius:999px;padding:6px 11px;
+  background:rgba(255,255,255,.12);color:#ecfdf5;
+  font-size:11px;font-weight:800;cursor:pointer;transition:.16s;
+}
+.test-jump-btn:hover{background:#86efac;color:#052e16}
+.test-jump-btn.lock{background:#be123c;color:#fff}
+.test-jump-btn.lock:hover{background:#fb7185;color:#fff}
+@media(max-width:520px){
+  .test-jump-bar{left:10px;right:10px;bottom:10px;border-radius:16px;justify-content:center}
+}
 </style>
 </head>
 <body>
 
 <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<div id="secretTestModal" class="test-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="secretTestTitle">
+  <div class="test-modal">
+    <h3 id="secretTestTitle">🔐 Admin Test Access</h3>
+    <p>Enter your secret test passkey to jump directly between steps without filling forms.</p>
+    <input id="secretTestInput" type="password" autocomplete="off" placeholder="Enter passkey" style="text-align:center;font-weight:800;letter-spacing:1px">
+    <div id="secretTestErr" class="tiny" style="color:#be123c;font-weight:700;margin-top:8px;min-height:16px"></div>
+    <div class="test-modal-actions">
+      <button type="button" class="btn light" onclick="closeSecretModal()">Cancel</button>
+      <button type="button" class="btn" onclick="verifySecretPasskey()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<div id="testJumpBar" class="test-jump-bar hidden" aria-label="Quick Step Test Bar">
+  <span class="test-jump-badge">⚡ TEST MODE</span>
+  <button type="button" class="test-jump-btn" onclick="testJumpStep(1)">01 Course</button>
+  <button type="button" class="test-jump-btn" onclick="testJumpStep(2)">02 Applicant</button>
+  <button type="button" class="test-jump-btn" onclick="testJumpStep(3)">03 Payment</button>
+  <button type="button" class="test-jump-btn" onclick="testJumpStep(4)">04 Consent</button>
+  <button type="button" class="test-jump-btn lock" onclick="lockTestMode()">Lock</button>
+</div>
 
 <!-- STICKY TOP BAR WITH BACK LINK -->
 <div class="sticky-bar">
@@ -1332,7 +1397,7 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
 
     <form id="applicationForm">
       <div class="fieldgrid">
-        <div class="field"><label>Student's Full Name <span class="req">*</span></label><input id="studentName" required maxlength="100" placeholder="Full name"></div>
+        <div class="field"><label>Student's Full Name <span class="req">*</span></label><input id="studentName" required maxlength="100" placeholder="FULL NAME" style="text-transform:uppercase"></div>
         <div class="field"><label>Mobile Number <span class="req">*</span></label><input id="mobile" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></div>
         <div class="field"><label>Date of Birth <span class="req">*</span></label><input id="dob" required type="date"></div>
         <div class="field"><label>Gender</label><select id="gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
@@ -1354,7 +1419,7 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
       <div id="guardianArea" class="notice warn hidden">
         <strong>Guardian details required for applicants below 18.</strong>
         <div class="fieldgrid" style="margin-top:14px">
-          <div class="field"><label>Guardian's Full Name <span class="req">*</span></label><input id="guardianName" placeholder="Guardian name"></div>
+          <div class="field"><label>Guardian's Full Name <span class="req">*</span></label><input id="guardianName" placeholder="GUARDIAN NAME" style="text-transform:uppercase"></div>
           <div class="field"><label>Guardian's Mobile Number <span class="req">*</span></label><input id="guardianMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></div>
           <div class="field full"><label>Relationship with Student <span class="req">*</span></label><select id="guardianRelation"><option value="">Select relationship</option><option>Father</option><option>Mother</option><option>Legal Guardian</option><option>Other</option></select></div>
         </div>
@@ -1389,6 +1454,7 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
 
     <div class="coupon-row">
       <input id="couponCode" autocomplete="off" placeholder="🎟️ ENTER COUPON CODE" style="text-transform:uppercase">
+      <button type="button" id="applyCouponBtn" class="btn" style="background:linear-gradient(135deg,#6d28d9,#7c3aed);white-space:nowrap;flex-shrink:0;" onclick="validateCoupon(true)">Apply</button>
     </div>
     <div id="couponMessage" class="tiny" style="margin-top:8px">No coupon applied.</div>
 
@@ -1833,8 +1899,28 @@ function updatePlanSummaryBanners(activeStep) {
  });
 }
 
-function goStep(next){
+function goStep(next, bypassValidation=false){
  next=Math.max(1,Math.min(4,Number(next)||1));
+ if(bypassValidation&&window.__testMode){
+  if((next===2||next===3||next===4)&&!selected){
+   const avail=planData();
+   if(avail.length){
+    selected=avail[0];
+    selectedPaymentMode='at_a_time';
+    selectedInstIds=[0];
+    renderPlans();
+    renderPaymentOptions();
+    showToast('Auto-selected for testing: '+selected.name);
+   }else{
+    showToast('No plans loaded yet — select a course first.','warn');
+   }
+  }
+  document.querySelectorAll('.wizard-panel').forEach(el=>el.classList.toggle('hidden',Number(el.dataset.step)!==next));
+  document.querySelectorAll('.wizard-item').forEach(el=>{const n=Number(el.dataset.progress);el.classList.toggle('active',n===next);el.classList.toggle('done',n<next);});
+  updatePlanSummaryBanners(next);
+  window.scrollTo({top:document.querySelector('.wizard-progress').getBoundingClientRect().top+window.scrollY-68,behavior:'smooth'});
+  return;
+ }
  if(next===2&&!selected){showToast('Please select a course / plan before continuing.','warn');return;}
  if(next===3){
   const form=$('applicationForm');
@@ -2007,7 +2093,7 @@ function updatePaymentBreakdown() {
     $('paymentPayableAmount').textContent = money(finalPayable);
 }
 
-async function validateCoupon(){
+async function validateCoupon(showFeedback=false){
  const code=$('couponCode').value.trim().toUpperCase();
  $('couponCode').value=$('couponCode').value.toUpperCase();
  couponState={valid:false,discount:0,record:null,message:''};
@@ -2050,10 +2136,49 @@ async function validateCoupon(){
  }
  $('couponMessage').textContent=couponState.message;
  $('couponMessage').style.color=couponState.valid?'#059669':'#be123c';
+ if(showFeedback){
+  showToast(couponState.message, couponState.valid ? 'ok' : 'err');
+ }
  updatePaymentBreakdown();
 }
-$('couponCode').addEventListener('input',()=>{clearTimeout(window.couponTimer);window.couponTimer=setTimeout(()=>{validateCoupon().catch(e=>console.warn(e));},400);});
-$('studentName').addEventListener('change',()=>{if($('couponCode').value.trim())validateCoupon().catch(e=>console.warn(e));});
+$('couponCode').addEventListener('input',function(){
+  const pos=this.selectionStart;
+  this.value=this.value.toUpperCase();
+  try{this.setSelectionRange(pos,pos);}catch(e){}
+  couponState={valid:false,discount:0,record:null,message:''};
+  const msg=$('couponMessage');
+  if(!this.value.trim()){
+    msg.textContent='No coupon applied.';
+    msg.style.color='';
+  }else{
+    msg.textContent='Finish typing your coupon code, then click Apply.';
+    msg.style.color='#526860';
+  }
+  updatePaymentBreakdown();
+});
+$('couponCode').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){
+    e.preventDefault();
+    validateCoupon(true).catch(err=>console.warn(err));
+  }
+});
+$('studentName').addEventListener('change',()=>{
+  if(couponState.valid&&$('couponCode').value.trim())validateCoupon(false).catch(e=>console.warn(e));
+});
+
+// Force CAPITAL letters in real time for Student Name & Guardian Name
+['studentName','guardianName'].forEach(id=>{
+  const el=$(id);
+  if(!el)return;
+  el.addEventListener('input',function(){
+    const start=this.selectionStart, end=this.selectionEnd;
+    const upper=this.value.toUpperCase();
+    if(this.value!==upper){
+      this.value=upper;
+      try{this.setSelectionRange(start,end);}catch(e){}
+    }
+  });
+});
 
 function copyPortalUpi(){
  const upi='sovankapri-1@okhdfcbank';
@@ -2086,7 +2211,7 @@ function loadFirebase(){
   db.collection('coupons').onSnapshot(s=>{
    coupons=[];
    s.forEach(d=>coupons.push({...d.data(),_id:d.id}));
-   if($('couponCode').value.trim())validateCoupon().catch(e=>console.warn(e));
+   if(couponState.valid&&$('couponCode').value.trim())validateCoupon(false).catch(e=>console.warn(e));
   },err=>console.warn('Coupon read unavailable',err));
  }catch(e){
   $('loadState').className='notice bad';
@@ -2432,7 +2557,7 @@ async function finalizeApplication(){
   showToast('Application PDF is ready! Send it on WhatsApp now.');
   if(btn){btn.textContent='PDF Ready';btn.disabled=true;}
   form.querySelectorAll('input,textarea,select').forEach(x=>x.disabled=true);
-  document.querySelectorAll('#couponCode,#paymentMethod,#transactionId,#paymentDate,#amountPaid,#paymentShot,#consentAccuracy,#consentPayment,#consentRules,#consentData,#consentCheckbox,#guardianConsent,#consentInstallment').forEach(x=>x.disabled=true);
+  document.querySelectorAll('#couponCode,#applyCouponBtn,#paymentMethod,#transactionId,#paymentDate,#amountPaid,#paymentShot,#consentAccuracy,#consentPayment,#consentRules,#consentData,#consentCheckbox,#guardianConsent,#consentInstallment').forEach(x=>x.disabled=true);
  }catch(e){
   err.textContent='Could not generate/download PDF: '+e.message+'. Please try again.';
   err.classList.remove('hidden');
@@ -2457,6 +2582,97 @@ function downloadAgain(){if(finalPdfBlob)downloadBlob(finalPdfBlob,finalPdfName)
 
 $('paymentDate').value=new Date().toISOString().slice(0,10);
 $('transactionId').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,12);});
+
+
+/* ============ SECRET 5-TAP TEST JUMP MODE (HASH-ONLY) ============ */
+window.__testMode = false;
+const __ESI_SALT = 'esi_salt_v1_987534';
+const __ESI_HASH = '87618fc37d172d3e3632d267f788fec4486c22de7f64a7d29b6358868aa3f7b3';
+let __tapCount = 0;
+let __tapTimer = null;
+
+async function __sha256Hex(str){
+  const buf = new TextEncoder().encode(str);
+  const digest = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function openSecretModal(){
+  const modal = $('secretTestModal');
+  if(!modal) return;
+  $('secretTestErr').textContent = '';
+  $('secretTestInput').value = '';
+  modal.classList.remove('hidden');
+  setTimeout(()=>$('secretTestInput')?.focus(), 60);
+}
+
+function closeSecretModal(){
+  $('secretTestModal')?.classList.add('hidden');
+}
+
+async function verifySecretPasskey(){
+  const val = $('secretTestInput')?.value || '';
+  if(!val){
+    $('secretTestErr').textContent = 'Please enter the passkey.';
+    return;
+  }
+  try{
+    const hex = await __sha256Hex(__ESI_SALT + ':' + val);
+    if(hex === __ESI_HASH){
+      window.__testMode = true;
+      closeSecretModal();
+      $('testJumpBar')?.classList.remove('hidden');
+      document.querySelectorAll('.wizard-item').forEach(el=>el.classList.add('test-clickable'));
+      showToast('Test Mode unlocked! Tap any step (01–04) to jump.');
+    }else{
+      $('secretTestErr').textContent = 'Incorrect passkey.';
+    }
+  }catch(e){
+    $('secretTestErr').textContent = 'Crypto check unavailable in this browser context.';
+  }
+}
+
+function testJumpStep(step){
+  if(!window.__testMode) return;
+  goStep(step, true);
+}
+
+function lockTestMode(){
+  window.__testMode = false;
+  $('testJumpBar')?.classList.add('hidden');
+  document.querySelectorAll('.wizard-item').forEach(el=>el.classList.remove('test-clickable'));
+  showToast('Test Mode locked.');
+}
+
+// 5-tap trigger on hero logo (invisible to regular visitors)
+document.querySelector('.hero-grid .logo')?.addEventListener('click', ()=>{
+  __tapCount++;
+  clearTimeout(__tapTimer);
+  __tapTimer = setTimeout(()=>{ __tapCount = 0; }, 2200);
+  if(__tapCount >= 5){
+    __tapCount = 0;
+    clearTimeout(__tapTimer);
+    if(window.__testMode){
+      showToast('Test Mode is already unlocked.');
+    }else{
+      openSecretModal();
+    }
+  }
+});
+
+// Enter key submits modal; Escape closes it
+$('secretTestInput')?.addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ e.preventDefault(); verifySecretPasskey(); }
+  if(e.key==='Escape'){ closeSecretModal(); }
+});
+
+// Allow clicking the 4 top step pills when Test Mode is active
+document.querySelectorAll('.wizard-item').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    if(!window.__testMode) return;
+    testJumpStep(Number(el.dataset.progress));
+  });
+});
 
 loadFirebase();
 </script>
