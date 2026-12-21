@@ -1242,6 +1242,15 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
 @media(max-width:520px){
   .test-jump-bar{left:10px;right:10px;bottom:10px;border-radius:16px;justify-content:center}
 }
+
+/* Collapsible Referral Box */
+.ref-box{margin-top:16px;border:1.5px dashed #10b981;border-radius:16px;background:#f0fdf8;overflow:hidden}
+.ref-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border:0;background:transparent;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:700;color:#064e3b;text-align:left;transition:.18s}
+.ref-toggle:hover{background:#dcfce7;color:#052e16}
+.ref-toggle .ref-chev{transition:transform .22s ease;font-size:13px;flex-shrink:0}
+.ref-toggle[aria-expanded="true"] .ref-chev{transform:rotate(180deg)}
+.ref-panel{display:none;padding:0 16px 16px;border-top:1px dashed rgba(16,185,129,.45)}
+.ref-panel.open{display:block;padding-top:14px}
 </style>
 </head>
 <body>
@@ -1422,6 +1431,20 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
           <div class="field"><label>Guardian's Full Name <span class="req">*</span></label><input id="guardianName" placeholder="GUARDIAN NAME" style="text-transform:uppercase"></div>
           <div class="field"><label>Guardian's Mobile Number <span class="req">*</span></label><input id="guardianMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></div>
           <div class="field full"><label>Relationship with Student <span class="req">*</span></label><select id="guardianRelation"><option value="">Select relationship</option><option>Father</option><option>Mother</option><option>Legal Guardian</option><option>Other</option></select></div>
+        </div>
+      </div>
+
+      <div class="ref-box" id="refBox">
+        <button type="button" class="ref-toggle" id="refToggleBtn" aria-expanded="false" aria-controls="refPanel" onclick="toggleRefBox()">
+          <span>✨ কারও রেফারেন্সে আমাদের কথা জেনেছেন? / Were you referred by someone? (Optional)</span>
+          <span class="ref-chev">▾</span>
+        </button>
+        <div class="ref-panel" id="refPanel">
+          <div class="grid">
+            <div class="field"><label>Referred By (Name)</label><input id="refName" placeholder="NAME (OPTIONAL)" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase();"></div>
+            <div class="field"><label>Referral Code</label><input id="refCode" placeholder="e.g. ESI-XX-XXXX (OPTIONAL)" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase();"></div>
+          </div>
+          <p class="tiny" style="margin:8px 0 0;color:#065f46">কোনো শিক্ষক, মেন্টর বা পরিচিত কারও মাধ্যমে আমাদের কথা জেনে থাকলে তাঁর নাম ও কোডটি এখানে লিখতে পারেন।</p>
         </div>
       </div>
     </form>
@@ -2318,6 +2341,12 @@ async function makePdf(data){
   field('Relationship',data.guardianRelation);
  }
 
+ if(data.refName || data.refCode){
+  heading('REFERRAL DETAILS');
+  if(data.refName) field('Referred By',data.refName);
+  if(data.refCode) field('Referral Code',data.refCode);
+ }
+
  if (data.paymentMode === 'installments' && data.dueInstallments.length > 0) {
      heading('INSTALLMENT DUE SCHEDULE (IMPORTANT)');
      paragraph('The following installments are DUE. You must pay them within the mentioned dates.', {fontSize:10, bold:true, lineGap:5});
@@ -2536,6 +2565,8 @@ async function finalizeApplication(){
    guardianName:$('guardianName').value.trim().toUpperCase(),
    guardianMobile:$('guardianMobile').value.trim(),
    guardianRelation:$('guardianRelation').value,
+   refName:($('refName')?$('refName').value.trim().toUpperCase():''),
+   refCode:($('refCode')?$('refCode').value.trim().toUpperCase():''),
    paymentMode: selectedPaymentMode
   };
 
@@ -2568,7 +2599,7 @@ async function finalizeApplication(){
 async function sendPdfToAdmin(){
  if(!finalPdfBlob){showToast('Your application PDF is not ready yet.','warn');return;}
  if(!finalPdfFile){try{finalPdfFile=new File([finalPdfBlob],finalPdfName,{type:'application/pdf'});}catch(e){finalPdfFile=null;}}
- const msg='Hello English Spur Institute, I have completed my admission application. Application ID: '+finalAppId+'. I am sending my Application PDF and Payment Screenshot for verification.';
+ const msg=(() => {const rn=$('refName')?$('refName').value.trim().toUpperCase():'';const rc=$('refCode')?$('refCode').value.trim().toUpperCase():'';const extra=(rn||rc)?('\nReferred By: '+(rn||'—')+'\nReferral Code: '+(rc||'—')):'';return 'Hello English Spur Institute, I have completed my admission application. Application ID: '+finalAppId+'.'+extra+' I am sending my Application PDF and Payment Screenshot for verification.';})();
  if(finalPdfFile&&navigator.canShare&&navigator.canShare({files:[finalPdfFile]})){
   try{await navigator.share({files:[finalPdfFile],title:'English Spur Institute Admission Application',text:msg});return;}
   catch(e){if(e&&e.name==='AbortError')return;}
@@ -2576,6 +2607,13 @@ async function sendPdfToAdmin(){
  downloadBlob(finalPdfBlob,finalPdfName);
  window.open('https://wa.me/919875340842?text='+encodeURIComponent(msg),'_blank','noopener');
  showToast('PDF downloaded! Attach it in the opening WhatsApp chat with 9875340842.');
+}
+
+function toggleRefBox(){
+ var p=$('refPanel'),b=$('refToggleBtn');
+ if(!p||!b)return;
+ var open=p.classList.toggle('open');
+ b.setAttribute('aria-expanded',open?'true':'false');
 }
 
 function downloadAgain(){if(finalPdfBlob)downloadBlob(finalPdfBlob,finalPdfName);}
