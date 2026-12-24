@@ -2033,6 +2033,7 @@ function setPaymentMode(mode) {
     }
 
     renderPaymentOptions();
+    if($('couponCode') && $('couponCode').value.trim()) validateCoupon(false);
     $('installmentConsentBox').classList.toggle('hidden', mode !== 'installments');
     if(mode !== 'installments') $('consentInstallment').checked = false;
 
@@ -2130,6 +2131,11 @@ async function validateCoupon(showFeedback=false){
  else if(c.category&&c.category!==selected.cat){couponState.message='This coupon is not valid for the selected class type.';}
  else if(c.subCategory&&c.subCategory!==selected.sub.subCategoryId){couponState.message='This coupon is not valid for this course.';}
  else if(Array.isArray(c.allowedPlans)&&c.allowedPlans.length&&!c.allowedPlans.includes(selected.plan.planId)){couponState.message='This coupon is not valid for the selected plan.';}
+ else if(c.paymentMode && c.paymentMode !== 'both' && c.paymentMode !== selectedPaymentMode){
+  couponState.message = (c.paymentMode === 'installments')
+   ? '❌ This coupon is valid ONLY for Installment Payment.'
+   : '❌ This coupon is valid ONLY for At a Time (Full) Payment.';
+ }
  else{
   const studentName=($('studentName')?.value||'').trim().toUpperCase();
   let dupRecord=null;
