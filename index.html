@@ -2054,6 +2054,89 @@ function toggleInst(index) {
     }
 
     renderPaymentOptions();
+    if($('couponCode') && $('couponCode').value.trim()) validateCoupon(false);
+}
+
+function round2(n){ return Math.round((Number(n)||0) * 100) / 100; }
+
+function computeInstallmentCouponSplit(couponRecord){
+ if(!selected || selectedPaymentMode !== 'installments') return null;
+ const adm = Number(selected.payInstallment.admission || 0);
+ const instArray = (selected.payInstallment.amounts || []).map(x => Number(x || 0));
+ const totalInstSum = instArray.reduce((a, b) => a + b, 0);
+ const fullPlanTotal = round2(adm + totalInstSum);
+
+ let checkedSum = 0;
+ instArray.forEach((amt, i) => { if(selectedInstIds.includes(i)) checkedSum += amt; });
+ const payNowBase = round2(adm + checkedSum);
+
+ const dueItems = [];
+ instArray.forEach((amt, i) => {
+  if(!selectedInstIds.includes(i)) dueItems.push({ index: i, label: `Installment ${i+1}`, orig: round2(amt), disc: 0, net: round2(amt) });
+ });
+
+ if(!couponRecord || fullPlanTotal <= 0){
+  return {
+   fullPlanTotal,
+   payNowBase,
+   fullDiscount: 0,
+   payNowDiscount: 0,
+   payNowFinal: payNowBase,
+   dueOrigTotal: round2(totalInstSum - checkedSum),
+   dueDiscTotal: 0,
+   dueNetTotal: round2(totalInstSum - checkedSum),
+   fullFinalTotal: fullPlanTotal,
+   dueItems
+  };
+ }
+
+ const cVal = Number(couponRecord.value || 0);
+ const fullDiscount = couponRecord.type === 'percent'
+  ? round2(Math.min(fullPlanTotal, Math.max(0, fullPlanTotal * cVal / 100)))
+  : round2(Math.min(fullPlanTotal, Math.max(0, cVal)));
+
+ const rate = fullPlanTotal > 0 ? (fullDiscount / fullPlanTotal) : 0;
+ let payNowDiscount = couponRecord.type === 'percent'
+  ? round2(payNowBase * cVal / 100)
+  : round2(payNowBase * rate);
+
+ let allocated = payNowDiscount;
+ dueItems.forEach((item, idx) => {
+  if(idx === dueItems.length - 1){
+   // Last remaining installment absorbs tiny rounding difference so total discount matches EXACTLY
+   item.disc = round2(Math.max(0, fullDiscount - allocated));
+  } else {
+   item.disc = couponRecord.type === 'percent'
+    ? round2(item.orig * cVal / 100)
+    : round2(item.orig * rate);
+   allocated = round2(allocated + item.disc);
+  }
+  item.net = round2(Math.max(0, item.orig - item.disc));
+ });
+
+ // If all installments are selected (no due items), Pay Now absorbs the exact fullDiscount
+ if(dueItems.length === 0){
+  payNowDiscount = fullDiscount;
+ }
+
+ const dueOrigTotal = round2(dueItems.reduce((a, x) => a + x.orig, 0));
+ const dueDiscTotal = round2(dueItems.reduce((a, x) => a + x.disc, 0));
+ const dueNetTotal = round2(dueItems.reduce((a, x) => a + x.net, 0));
+ const payNowFinal = round2(Math.max(0, payNowBase - payNowDiscount));
+ const fullFinalTotal = round2(Math.max(0, fullPlanTotal - fullDiscount));
+
+ return {
+  fullPlanTotal,
+  payNowBase,
+  fullDiscount,
+  payNowDiscount,
+  payNowFinal,
+  dueOrigTotal,
+  dueDiscTotal,
+  dueNetTotal,
+  fullFinalTotal,
+  dueItems
+ };
 }
 
 function updatePaymentBreakdown() {
@@ -2073,31 +2156,57 @@ function updatePaymentBreakdown() {
             <div class="sumrow total"><span>Total Amount to Pay</span><span id="sumTotal">${money(amountToPayNow)}</span></div>
         `;
     } else {
-        const instArray = selected.payInstallment.amounts || [];
-        let checkedSum = 0;
-        selectedInstIds.forEach(i => {
-            if(instArray[i]) checkedSum += instArray[i];
-        });
+        const activeCoupon = couponState.valid ? couponState.record : null;
+        const split = computeInstallmentCouponSplit(activeCoupon);
+        const checkedSum = round2(split.payNowBase - selected.payInstallment.admission);
+        amountToPayNow = split.payNowBase;
 
-        const totalInstSum = instArray.reduce((a,b)=>a+b, 0);
-        const dueAmount = totalInstSum - checkedSum;
-        amountToPayNow = selected.payInstallment.admission + checkedSum;
+        const pctNote = activeCoupon
+            ? (activeCoupon.type === 'percent' ? ` (${activeCoupon.value}%)` : ` (Flat)`)
+            : '';
+
+        let dueRowsHtml = '';
+        if (split.dueItems.length > 0) {
+            dueRowsHtml = `
+                <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#fefce8;border:1px solid #fde047;">
+                    <div style="font-size:11px;font-weight:800;color:#854d0e;margin-bottom:6px;text-transform:uppercase;">Remaining Installments (Paid Later)${activeCoupon ? ' — Discount Applied proportionally' : ''}</div>
+                    ${split.dueItems.map(item => `
+                        <div class="sumrow" style="font-size:12.5px;padding:3px 0;color:#713f12;">
+                            <span>${item.label}${activeCoupon ? ` <small style="opacity:.8;">(${money(item.orig)} − ${money(item.disc)})</small>` : ''}</span>
+                            <strong>${money(item.net)}</strong>
+                        </div>
+                    `).join('')}
+                    <div class="sumrow" style="border-top:1px dashed #eab308;margin-top:4px;padding-top:5px;font-size:12.5px;color:#854d0e;">
+                        <span>Total Remaining Due</span>
+                        <strong>${money(split.dueNetTotal)}</strong>
+                    </div>
+                </div>
+            `;
+        }
 
         html = `
             <div class="sumrow"><span>Selected plan</span><strong>${esc(selected.name)} (${selected.months} Months)</strong></div>
             <div class="sumrow"><span>Payment Mode</span><strong>Installments</strong></div>
-            <div class="sumrow"><span>Admission Fee (Paid Now)</span><strong>${money(selected.payInstallment.admission)}</strong></div>
+            <div class="sumrow"><span>Full Installment Plan Total</span><strong>${money(split.fullPlanTotal)}</strong></div>
+            ${activeCoupon ? `
+                <div class="sumrow" style="color:#059669;"><span>Total Coupon Discount${pctNote}</span><strong>−${money(split.fullDiscount)}</strong></div>
+                <div class="sumrow" style="color:#064e3b;"><span>Net Full Plan After Discount</span><strong>${money(split.fullFinalTotal)}</strong></div>
+            ` : ''}
+            <div class="sumrow" style="border-top:1px solid #d4e6dd;margin-top:6px;padding-top:8px;"><span>Admission Fee (Paid Now)</span><strong>${money(selected.payInstallment.admission)}</strong></div>
             <div class="sumrow"><span>Selected Installments (${selectedInstIds.length})</span><strong>${money(checkedSum)}</strong></div>
-            <div class="sumrow"><span>Coupon discount</span><strong id="sumDiscount">−Rs.0.00</strong></div>
-            <div class="sumrow total"><span>Pay Now</span><span id="sumTotal">${money(amountToPayNow)}</span></div>
+            <div class="sumrow"><span>Coupon discount on Pay Now${pctNote}</span><strong id="sumDiscount">−${money(split.payNowDiscount)}</strong></div>
+            <div class="sumrow total"><span>Pay Now</span><span id="sumTotal">${money(split.payNowFinal)}</span></div>
+            ${dueRowsHtml}
         `;
 
         const instTotalDisp = $('instTotalDisplay');
-        if(instTotalDisp) instTotalDisp.textContent = money(amountToPayNow);
+        if(instTotalDisp) instTotalDisp.textContent = money(split.payNowFinal);
 
         const instDueDisp = $('instDueDisplay');
-        if(instDueDisp && dueAmount > 0) {
-            instDueDisp.textContent = `Remaining Due: ${money(dueAmount)} (To be paid later)`;
+        if(instDueDisp && split.dueNetTotal > 0) {
+            instDueDisp.textContent = activeCoupon
+                ? `Remaining Due: ${money(split.dueNetTotal)} (after discount — was ${money(split.dueOrigTotal)})`
+                : `Remaining Due: ${money(split.dueNetTotal)} (To be paid later)`;
         } else if(instDueDisp) {
             instDueDisp.textContent = '';
         }
@@ -2158,9 +2267,17 @@ async function validateCoupon(showFeedback=false){
        base = selected.payInstallment.admission + checkedSum;
    }
 
-   let d=c.type==='percent'?base*Number(c.value||0)/100:Number(c.value||0);
-   d=Math.min(base,Math.max(0,d));
-   couponState={valid:true,discount:d,record:c,message:'✓ Coupon applied successfully.'};
+   let d = 0;
+   let msgText = '✓ Coupon applied successfully.';
+   if(selectedPaymentMode === 'installments') {
+       const sp = computeInstallmentCouponSplit(c);
+       d = sp.payNowDiscount;
+       msgText = '✓ Coupon applied! Total discount ' + money(sp.fullDiscount) + ' split proportionally across Pay Now (−' + money(sp.payNowDiscount) + ') & remaining installments (−' + money(sp.dueDiscTotal) + ').';
+   } else {
+       d = c.type==='percent'?base*Number(c.value||0)/100:Number(c.value||0);
+       d = round2(Math.min(base,Math.max(0,d)));
+   }
+   couponState={valid:true,discount:d,record:c,message:msgText};
   }
  }
  $('couponMessage').textContent=couponState.message;
@@ -2359,9 +2476,9 @@ async function makePdf(data){
 
      data.dueInstallments.forEach(d => {
          doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(192, 57, 43);
-         doc.text(`${d.label}: ${money(d.amount)}`, LEFT, y);
+         doc.text(d.discount > 0 ? `${d.label}: ${money(d.amount)} (Orig: ${money(d.origAmount)} - Disc: ${money(d.discount)})` : `${d.label}: ${money(d.amount)}`, LEFT, y);
          doc.setFont('helvetica','normal'); doc.setTextColor(50,50,50);
-         doc.text(`Due Date: ${d.dueDate}`, LEFT + 80, y);
+         doc.text(`Due Date: ${d.dueDate}`, d.discount > 0 ? LEFT + 122 : LEFT + 80, y);
          y += 7;
      });
      y += 5;
@@ -2504,6 +2621,11 @@ async function finalizeApplication(){
      const instArray = selected.payInstallment.amounts || [];
      let checkedSum = 0;
 
+     const pdfSplit = computeInstallmentCouponSplit(couponState.valid ? couponState.record : null);
+     const dueMap = {};
+     if (pdfSplit && pdfSplit.dueItems) {
+         pdfSplit.dueItems.forEach(item => { dueMap[item.index] = item; });
+     }
      instArray.forEach((amt, i) => {
          totalInstSum += amt;
          if (selectedInstIds.includes(i)) {
@@ -2515,7 +2637,14 @@ async function finalizeApplication(){
              dueDate.setDate(dueDate.getDate() + daysToAdd);
 
              let dateStr = dueDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-             dueInstallments.push({ label: `Installment ${i+1}`, amount: amt, dueDate: dateStr });
+             const di = dueMap[i];
+             dueInstallments.push({
+                 label: `Installment ${i+1}`,
+                 origAmount: amt,
+                 discount: di ? di.disc : 0,
+                 amount: di ? di.net : amt,
+                 dueDate: dateStr
+             });
          }
      });
      baseToPay = selected.payInstallment.admission + checkedSum;
